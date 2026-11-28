@@ -294,19 +294,25 @@ function renderFilteredOdds(){
  $("oddsGamesList").innerHTML=shown.length?shown.map(card=>card.html).join(""):'<div class="empty">No games in this signal category right now.</div>';
 }
 function renderOdds(data){
- const liveScores=oddsScoreGames.filter(game=>game.state==="in");
  const cleanForLive=value=>cleanTeamName(value);
- const providerOnlyEvents=(data.events||[]).filter(event=>event.live===true&&!liveScores.some(game=>{
-  const away=cleanForLive(game.away?.name),home=cleanForLive(game.home?.name);
-  const eventAway=cleanForLive(event.awayTeam),eventHome=cleanForLive(event.homeTeam);
-  return (away===eventAway||away.includes(eventAway)||eventAway.includes(away))&&
-         (home===eventHome||home.includes(eventHome)||eventHome.includes(home));
- }));
- const liveEntries=liveScores.map(score=>({score,providerOnly:false}));
- providerOnlyEvents.forEach(event=>liveEntries.push({
-  score:{id:event.id,state:"in",away:{name:event.awayTeam,score:null},home:{name:event.homeTeam,score:null}},
-  providerOnly:true
- }));
+ const liveFeedGames=(window.latestLiveData?.games||[]).filter(game=>!game.error);
+ const liveScores=oddsScoreGames.filter(game=>game.state==="in");
+ const liveEntries=[];
+ const addEntry=(score,source)=>{
+  const away=cleanForLive(score.away?.name),home=cleanForLive(score.home?.name);
+  if(!away||!home)return;
+  const existing=liveEntries.find(entry=>{
+   const ea=cleanForLive(entry.score.away?.name),eh=cleanForLive(entry.score.home?.name);
+   return (ea===away||ea.includes(away)||away.includes(ea))&&(eh===home||eh.includes(home)||home.includes(eh));
+  });
+  if(existing){if(source==="live")existing.score=score;return;}
+  liveEntries.push({score,providerOnly:source==="live",source});
+ };
+ liveFeedGames.forEach(game=>addEntry({...game,state:"in"},"live"));
+ liveScores.forEach(game=>addEntry(game,"scoreboard"));
+ (data.events||[]).filter(event=>event.live===true).forEach(event=>addEntry({
+  id:event.id,state:"in",away:{name:event.awayTeam,score:null},home:{name:event.homeTeam,score:null}
+ },"propLine"));
 
  $('quotaSummary').textContent=data.dailyRemaining?data.dailyRemaining+' left today':'Available';
  renderOpportunities(data);
@@ -327,7 +333,7 @@ function renderOdds(data){
    return (ea===away||ea.includes(away)||away.includes(ea))&&(eh===home||eh.includes(home)||home.includes(eh));
   })||{id:score.id,awayTeam:score.away?.name||"Away",homeTeam:score.home?.name||"Home",bookmakers:[]};
   const candidates=[];
-  if(event.live===true)(event.bookmakers||[]).forEach(book=>{
+  if(event.live===true||score.state==="in"||providerOnly)(event.bookmakers||[]).forEach(book=>{
    if(!["fanduel","draftkings"].includes(String(book.key||"").toLowerCase()))return;
    (book.markets||[]).forEach(market=>{
     if(market.key!=="totals"||(market.period&&market.period!=="full")||market.lineType==="alternate")return;
@@ -349,8 +355,12 @@ function renderOdds(data){
   const rows=[...mainLines.values()].sort((a,b)=>(a.team?1:0)-(b.team?1:0));
   teamMarketCount+=rows.filter(row=>!!row.team).length;
   gameMarketCount+=rows.filter(row=>!row.team).length;
-  const signal=oddsBoardSignal(event,score);
-  const live=signal.live||window.latestLiveData?.games?.find(game=>clean(game.away?.name)===away&&clean(game.home?.name)===home);
+  const matchedLive=liveFeedGames.find(game=>{
+   const ga=clean(game.away?.name),gh=clean(game.home?.name);
+   return (ga===away||ga.includes(away)||away.includes(ga))&&(gh===home||gh.includes(home)||home.includes(gh));
+  });
+  const signal=oddsBoardSignal(event,{...score,state:"in"});
+  const live=matchedLive||signal.live;
   const projectionValue=signal.projection??live?.projection?.total;
   const hasValidProjection=projectionValue!==null&&projectionValue!==undefined&&Number.isFinite(Number(projectionValue));
   const watchKey=gameWatchKey(event.awayTeam,event.homeTeam);
