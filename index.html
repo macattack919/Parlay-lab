@@ -361,6 +361,13 @@ function renderOdds(data){
   });
   const signal=oddsBoardSignal(event,{...score,state:"in"});
   const live=matchedLive||signal.live;
+  // Keep the Odds Board classification identical to the Live tab's already-evaluated game card.
+  const liveSignalCard=liveSignalCards.find(card=>card.watchKey===gameWatchKey(live?.away?.name||score.away?.name,live?.home?.name||score.home?.name));
+  if(liveSignalCard){
+   signal.key=liveSignalCard.signal;
+   signal.label=liveSignalCard.signal==="RED"?"UNDER":liveSignalCard.signal==="GREEN"?"OVER":"WATCH";
+   signal.color=liveSignalCard.signal==="RED"?"#e9a0a8":liveSignalCard.signal==="GREEN"?"#86d6b5":"#f4d58d";
+  }
   const projectionValue=signal.projection??live?.projection?.total;
   const hasValidProjection=projectionValue!==null&&projectionValue!==undefined&&Number.isFinite(Number(projectionValue));
   const watchKey=gameWatchKey(event.awayTeam,event.homeTeam);
