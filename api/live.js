@@ -1,4 +1,5 @@
 import { buildLiveContext, buildScoreboardStatus } from "../lib/live-context.js";
+import { buildTeamTotalPrediction } from "../lib/team-total-model.js";
 import { projectLiveTotal, projectHalfTeamTotals, evaluateLateGameOverPotential } from "../lib/total-model.js";
 
 const SITE_BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball";
@@ -115,6 +116,9 @@ export default async function handler(req, res) {
         league: "ncaa", state: "in", period, clock,
         periodLengthSeconds: 1200, regulationPeriods: 2, home, away
       });
+      const teamTotals = buildTeamTotalPrediction({
+        league: "ncaa", state: "in", home, away, liveProjection: projection
+      });
       const halfProjection = projectHalfTeamTotals({
         league: "ncaa", state: "in", period, clock,
         periodLengthSeconds: 1200, regulationPeriods: 2,
@@ -136,7 +140,7 @@ export default async function handler(req, res) {
         id, matchup: `${away.name} at ${home.name}`,
         status: event.status?.type?.shortDetail || event.status?.type?.description || "LIVE",
         period, clock, home, away, updated: new Date().toISOString(),
-        context, scoreboardStatus, projection, halfProjection, lateGameOverPotential,
+        context, scoreboardStatus, projection, teamTotals, halfProjection, lateGameOverPotential,
         dataQuality: {
           boxScoreAvailable: Object.keys(homeStats).length > 0 && Object.keys(awayStats).length > 0,
           playByPlayAvailable: plays.length > 0,
