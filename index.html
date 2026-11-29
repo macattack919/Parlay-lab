@@ -139,7 +139,10 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
   <section class="panel" style="background:#091727">
    <div class="panel-head"><div><div class="section-kicker">MARKET BEHAVIOR RESEARCH</div><h2>Late-Game Line Movement Log</h2></div><button class="boost" id="exportOddsMovement" type="button">Export CSV</button></div>
    <div class="sub" id="oddsMovementStatus">Captures live game totals and team totals with game clock, score, sportsbook, line and price at each odds refresh.</div>
-   <div id="oddsMovementList" class="games" style="margin-top:10px"><div class="empty">Waiting for live market snapshots.</div></div>
+   <h3 style="margin:18px 0 6px">DraftKings Alternate Full-Game Total Closures</h3>
+   <div class="sub" id="alternateClosureStatus">Tracking when alternate full-game totals disappear while the main total remains available. Requires repeated observations to avoid false closures.</div>
+   <div id="alternateClosureList" class="games" style="margin-top:10px"><div class="empty">Waiting for live DraftKings alternate-total observations.</div></div>
+   <div class="sub" style="margin-top:8px">This research is device-local. Keep Parlay Lab open during games; observations are sampled every two minutes while games are live.</div>
   </section>
  </section>
  <section class="page" id="page-slate">
@@ -405,6 +408,60 @@ async function refreshOddsScores(){
   $('oddsScoreStatus').textContent='Live scores unavailable: '+error.message;
  }
 }
+
+
+const ALT_CLOSURE_KEY="parlayLab.dkAlternateClosures.v1";
+const ALT_STATE_KEY="parlayLab.dkAlternateState.v1";
+let alternateClosures=[];
+let alternateClosureState={};
+try{alternateClosures=JSON.parse(localStorage.getItem(ALT_CLOSURE_KEY)||"[]");}catch{alternateClosures=[];}
+try{alternateClosureState=JSON.parse(localStorage.getItem(ALT_STATE_KEY)||"{}");}catch{alternateClosureState={};}
+function saveAlternateClosureData(){
+ try{
+  localStorage.setItem(ALT_CLOSURE_KEY,JSON.stringify(alternateClosures.slice(-500)));
+  localStorage.setItem(ALT_STATE_KEY,JSON.stringify(alternateClosureState));
+ }catch{}
+}
+function captureAlternateTotalClosures(data){
+ const now=Date.now(),seen=new Set();
+ (data.events||[]).forEach(event=>{
+  if(!event.live)return;
+  const book=(event.bookmakers||[]).find(item=>String(item.key||"").toLowerCase()==="draftkings");
+  if(!book)return;
+  const game=findLiveGameForOdds(event);
+  if(!game||game.error)return;
+  const markets=(book.markets||[]).filter(m=>m.key==="totals"&&!(m.team)&&(!m.period||m.period==="full"));
+  const main=markets.some(m=>m.lineType!=="alternate"&&(m.outcomes||[]).some(o=>["over","under"].includes(String(o.name||"").toLowerCase())));
+  if(!main)return;
+  const alternate=markets.filter(m=>m.lineType==="alternate");
+  const lines=[...new Set(alternate.flatMap(m=>(m.outcomes||[]).map(o=>Number(o.point)).filter(Number.isFinite)))].sort((a,b)=>a-b);
+  const key=String(event.id),state=alternateClosureState[key]||{};
+  seen.add(key);
+  if(lines.length){
+   alternateClosureState[key]={eventId:key,matchup:game.matchup||event.awayTeam+" at "+event.homeTeam,lastSeenAt:new Date(now).toISOString(),lastSeenClock:game.clock,period:game.period,remainingMinutes:Number(game.projection?.remainingMinutes),scoreTotal:Number(game.home?.score||0)+Number(game.away?.score||0),lineCount:lines.length,lines,missingCount:0,firstMissingAt:null,firstMissingClock:null};
+  }else if(state.lineCount>0){
+   const missingCount=(state.missingCount||0)+1;
+   state.missingCount=missingCount;
+   if(missingCount===1){state.firstMissingAt=new Date(now).toISOString();state.firstMissingClock=game.clock;state.firstMissingRemainingMinutes=Number(game.projection?.remainingMinutes);state.firstMissingScoreTotal=Number(game.home?.score||0)+Number(game.away?.score||0);}
+   if(missingCount>=2&&!state.closedAt){
+    const record={eventId:key,matchup:state.matchup,book:"DraftKings",lastAvailableAt:state.lastSeenAt,lastAvailableClock:state.lastSeenClock,lastAvailablePeriod:state.period,lastAvailableRemainingMinutes:state.remainingMinutes,firstMissingAt:state.firstMissingAt,firstMissingClock:state.firstMissingClock,firstMissingRemainingMinutes:state.firstMissingRemainingMinutes,firstMissingScoreTotal:state.firstMissingScoreTotal,lastAlternateLineCount:state.lineCount,lastAlternateLines:state.lines,confirmedAt:new Date(now).toISOString(),mainTotalStillAvailable:true,observationsToConfirm:2};
+    alternateClosures.push(record);
+    state.closedAt=record.confirmedAt;
+   }
+   alternateClosureState[key]=state;
+  }
+ });
+ saveAlternateClosureData();
+ renderAlternateClosureLog();
+}
+function renderAlternateClosureLog(){
+ const target=$("alternateClosureList"),status=$("alternateClosureStatus");
+ if(!target||!status)return;
+ const rows=alternateClosures.slice(-20).reverse();
+ status.textContent=alternateClosures.length+" likely DraftKings alternate-total closures recorded locally. Closure is bracketed between the last available and first missing observation; main full-game total was still present.";
+ target.innerHTML=rows.length?rows.map(row=>'<div class="result-row"><span><strong>'+esc(row.matchup)+'</strong><br><span class="muted">Last available: '+esc(row.lastAvailablePeriod===2?"H2":"H1")+' '+esc(row.lastAvailableClock||"—")+' · '+row.lastAlternateLineCount+' alternate lines</span><br><span class="muted">First missing: '+esc(row.firstMissingClock||"—")+' · Score total '+esc(row.firstMissingScoreTotal??"—")+'</span></span><span style="text-align:right"><strong>'+esc(row.lastAvailableRemainingMinutes??"—")+' min</strong><br><span class="muted">remaining at last seen</span></span></div>').join(""):'<div class="empty">No confirmed closures yet. The tracker needs to observe alternate lines available, then absent on two consecutive refreshes while the main total remains.</div>';
+}
+renderAlternateClosureLog();
 
 const ODDS_MOVEMENT_KEY = "parlayLab.oddsMovement.v1";
 let oddsMovementHistory = [];
@@ -711,6 +768,7 @@ async function loadOdds(){
   window.latestOddsData=data;
   renderOdds(data);
   captureOddsMovementSnapshots(data);
+  captureAlternateTotalClosures(data);
   const quota=data.dailyRemaining?(" · "+data.dailyRemaining+" API requests remaining today"):"";
   $('oddsStatus').textContent="PropLine · Source response "+new Date(data.updated).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString()+quota;
   return true;
@@ -721,6 +779,6 @@ async function loadOdds(){
 }
 $('refreshOddsBoard').addEventListener('click',loadOdds);
 
-renderSignalHistory();renderSignalPerformance();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);setInterval(()=>{if(!document.hidden)loadOdds()},300000);
+renderSignalHistory();renderSignalPerformance();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);setInterval(()=>{if(!document.hidden)loadOdds()},120000);
 </script>
 </body></html>
