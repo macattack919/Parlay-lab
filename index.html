@@ -231,7 +231,9 @@ async function loadPregame(){
   const response=await fetch('/api/pregame?_ts='+Date.now(),{cache:'no-store'});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
+  window.latestPregameData=data;
   renderPregame(data);
+  if(window.latestOddsData)renderOdds(window.latestOddsData);
   $("pregameStatus").textContent="ESPN standings · "+data.teamStatsCount+" teams with usable stats · Updated "+new Date(data.updated).toLocaleTimeString();
   return true;
  }catch(error){
@@ -249,13 +251,49 @@ function renderOpportunityGroup(targetId,picks,emptyText){
  if(!picks.length){target.innerHTML='<div class="empty">'+emptyText+'</div>';return}
  target.innerHTML=picks.map(renderOpportunity).join("");
 }
+function predictionForLeg(leg){
+ const parts=String(leg.matchup||"").split(" at ");
+ if(parts.length!==2)return null;
+ const awayKey=cleanTeamName(parts[0]),homeKey=cleanTeamName(parts[1]);
+ const matches=game=>{
+  const away=cleanTeamName(game.away?.name||""),home=cleanTeamName(game.home?.name||"");
+  return (away===awayKey||away.includes(awayKey)||awayKey.includes(away))&&(home===homeKey||home.includes(homeKey)||homeKey.includes(home));
+ };
+ const live=(window.latestLiveData?.games||[]).find(game=>!game.error&&matches(game));
+ const pregame=(window.latestPregameData?.games||[]).find(matches);
+ const game=live||pregame;
+ if(!game)return null;
+ const p=game.teamTotals||game.prediction||{};
+ let projection=null;
+ if(leg.market==="Game total")projection=Number(p.gameTotal??game.projection?.total);
+ else{
+  const teamKey=cleanTeamName(leg.team),homeKey2=cleanTeamName(game.home?.name||""),awayKey2=cleanTeamName(game.away?.name||"");
+  if(teamKey===homeKey2||homeKey2.includes(teamKey)||teamKey.includes(homeKey2))projection=Number(p.home?.projectedFinal??game.projection?.homeProjectedPoints);
+  else if(teamKey===awayKey2||awayKey2.includes(teamKey)||teamKey.includes(awayKey2))projection=Number(p.away?.projectedFinal??game.projection?.awayProjectedPoints);
+ }
+ if(!Number.isFinite(projection))return null;
+ const edge=Number((projection-Number(leg.point)).toFixed(1));
+ const side=String(leg.side||"").toUpperCase();
+ return {...leg,projection,edge,modelAligned:(side==="OVER"&&edge>0)||(side==="UNDER"&&edge<0)};
+}
+function enrichOpportunity(item){
+ const legs=(item.legs||[]).map(predictionForLeg);
+ if(legs.some(leg=>!leg))return {...item,modelReady:false,modelAligned:false};
+ return {...item,legs,modelReady:true,modelAligned:legs.every(leg=>leg.modelAligned)};
+}
 function renderOpportunities(data){
- const picks=data.threeLegOpportunities||[];
- renderOpportunityGroup('threeLegOpportunityList',picks,'No three-leg combinations currently meet the leg filters.');
+ const enriched=(data.threeLegOpportunities||[]).map(enrichOpportunity);
+ const ready=enriched.filter(item=>item.modelReady);
+ const picks=ready.filter(item=>item.modelAligned).slice(0,50);
+ if(!ready.length){
+  renderOpportunityGroup('threeLegOpportunityList',[],'Waiting for pregame or live team-total projections to match sportsbook legs.');
+  return;
+ }
+ renderOpportunityGroup('threeLegOpportunityList',picks,'No three-leg combinations currently have all three legs aligned with the prediction model.');
 }
 function renderOpportunity(item){
- return '<div class="game-card"><div class="game-top"><strong>'+esc(item.bookTitle)+'</strong><span class="status">THREE LEGS</span></div>'+
- item.legs.map((leg,i)=>'<div class="result-row"><span><strong>'+(i+1)+'. '+esc(leg.market)+' · '+esc(String(leg.side||"").toUpperCase())+'</strong><br><span class="muted">'+esc(leg.team?leg.team+' · '+leg.matchup:leg.matchup)+' · '+(leg.point??'—')+'</span></span><span style="text-align:right"><strong>'+fmtOdds(leg.price)+'</strong>'+(leg.bookLink?'<br><a href="'+esc(leg.bookLink)+'" target="_blank" rel="noopener" style="color:var(--cyan);font-size:9px">Book link ↗</a>':'')+'</span></div>').join("")+
+ return '<div class="game-card"><div class="game-top"><strong>'+esc(item.bookTitle)+'</strong><span class="status">MODEL-ALIGNED · THREE LEGS</span></div>'+
+ item.legs.map((leg,i)=>'<div class="result-row"><span><strong>'+(i+1)+'. '+esc(leg.market)+' · '+esc(String(leg.side||"").toUpperCase())+'</strong><br><span class="muted">'+esc(leg.team?leg.team+' · '+leg.matchup:leg.matchup)+' · Line '+(leg.point??'—')+' · Model '+leg.projection.toFixed(1)+' · Edge '+(leg.edge>0?'+':'')+leg.edge.toFixed(1)+'</span></span><span style="text-align:right"><strong>'+fmtOdds(leg.price)+'</strong>'+(leg.bookLink?'<br><a href="'+esc(leg.bookLink)+'" target="_blank" rel="noopener" style="color:var(--cyan);font-size:9px">Book link ↗</a>':'')+'</span></div>').join("")+
  '<div class="result-row"><span class="muted">Actual combined odds</span><strong style="color:var(--green)">'+(item.baseAmerican>0?'+':'')+item.baseAmerican+'</strong></div></div>';
 }
 let oddsScoreGames = [];
