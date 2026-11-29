@@ -758,7 +758,7 @@ async function refreshAllData(){
  const failed=results.filter(result=>result===false).length;
  button.dataset.refreshing="false";button.disabled=false;
  $('floatingRefreshLabel').textContent="Refresh all data";
- $('feedStatus').textContent=(failed?"Refresh finished with "+failed+" source error(s).":"All three sources checked.")+" · Finished "+new Date().toLocaleTimeString()+" · "+((Date.now()-started)/1000).toFixed(1)+"s";
+ $('feedStatus').textContent=(failed?"Refresh finished with "+failed+" source error(s).":"All data feeds checked.")+" · Finished "+new Date().toLocaleTimeString()+" · "+((Date.now()-started)/1000).toFixed(1)+"s";
 }
 $('floatingRefresh').addEventListener('click',refreshAllData);
 setInterval(() => { if (!document.hidden) loadLive(); }, 15000);
