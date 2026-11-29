@@ -12,8 +12,8 @@ function legFrom(event, book, market, outcome) {
     eventId: event.id,
     matchup: (event.awayTeam || event.away_team || "Away") + " at " + (event.homeTeam || event.home_team || "Home"),
     team: market.team || null,
-    market: market.team ? "Team total under" : "Game total over",
-    side: outcome.name,
+    market: market.team ? "Team total" : "Game total",
+    side: String(outcome.name || "").toUpperCase(),
     point: outcome.point ?? null,
     price: Number(outcome.price),
     bookKey: book.key,
@@ -23,47 +23,51 @@ function legFrom(event, book, market, outcome) {
     live: Boolean(event.live)
   };
 }
+
 function buildOpportunities(events) {
   const byBook = new Map();
   for (const event of events) {
     for (const book of (event.bookmakers || [])) {
-      if (!["fanduel","draftkings"].includes(String(book.key||"").toLowerCase())) continue;
-      if (!byBook.has(book.key)) byBook.set(book.key, { title: book.title || book.key, under: [], over: [] });
+      if (!["fanduel", "draftkings"].includes(String(book.key || "").toLowerCase())) continue;
+      if (!byBook.has(book.key)) byBook.set(book.key, { title: book.title || book.key, legs: [] });
       const bucket = byBook.get(book.key);
       for (const market of (book.markets || [])) {
         if (market.key !== "totals" || (market.period && market.period !== "full") || market.lineType === "alternate") continue;
         for (const outcome of (market.outcomes || [])) {
           const side = String(outcome.name || "").toLowerCase();
           const price = Number(outcome.price);
-          if (!Number.isFinite(price) || price > -400 || price < -600) continue;
-          const leg = legFrom(event, book, market, outcome);
-          if (market.team && side === "under") bucket.under.push(leg);
-          if (!market.team && side === "over") bucket.over.push(leg);
+          if (!["over", "under"].includes(side) || !Number.isFinite(price) || price > -400 || price < -600) continue;
+          bucket.legs.push(legFrom(event, book, market, outcome));
         }
       }
     }
   }
+
   const combinations = [];
   let examined = 0;
   for (const [bookKey, bucket] of byBook) {
-    for (let i=0;i<bucket.under.length;i++) {
-      for (let j=i+1;j<bucket.under.length;j++) {
-        if(bucket.under[i].eventId===bucket.under[j].eventId)continue;
-        for(const over of bucket.over) {
-          if(over.eventId===bucket.under[i].eventId||over.eventId===bucket.under[j].eventId)continue;
-          if(++examined>50000)break;
-          const legs=[bucket.under[i],bucket.under[j],over];
-          const decimal=legs.reduce((product,leg)=>product*toDecimal(leg.price),1);
-          combinations.push({bookKey,bookTitle:bucket.title,legs,baseAmerican:toAmerican(decimal),decimal:Number(decimal.toFixed(4))});
+    const legs = bucket.legs;
+    for (let i = 0; i < legs.length; i++) {
+      for (let j = i + 1; j < legs.length; j++) {
+        if (legs[i].eventId === legs[j].eventId) continue;
+        for (let k = j + 1; k < legs.length; k++) {
+          if (legs[k].eventId === legs[i].eventId || legs[k].eventId === legs[j].eventId) continue;
+          if (++examined > 50000) break;
+          const selected = [legs[i], legs[j], legs[k]];
+          const decimal = selected.reduce((product, leg) => product * toDecimal(leg.price), 1);
+          combinations.push({
+            bookKey, bookTitle: bucket.title, legs: selected,
+            baseAmerican: toAmerican(decimal), decimal: Number(decimal.toFixed(4))
+          });
         }
-        if(examined>50000)break;
+        if (examined > 50000) break;
       }
-      if(examined>50000)break;
+      if (examined > 50000) break;
     }
-    if(examined>50000)break;
+    if (examined > 50000) break;
   }
-  combinations.sort((a,b)=>Math.abs(a.baseAmerican-125)-Math.abs(b.baseAmerican-125));
-  return {threeLegOpportunities:combinations.slice(0,50),combinationsExamined:examined};
+  combinations.sort((a, b) => Math.abs(a.baseAmerican - 125) - Math.abs(b.baseAmerican - 125));
+  return { threeLegOpportunities: combinations.slice(0, 50), combinationsExamined: examined };
 }
 
 export default async function handler(req, res) {

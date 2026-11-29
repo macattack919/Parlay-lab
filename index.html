@@ -63,9 +63,9 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
     <section class="panel">
      <div class="panel-head"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Parlay Lab Overview</h2></div><span class="status">LIVE DATA</span></div>
      <p class="sub">The manual calculator has been retired. Parlay Lab now builds its research from the live sportsbook feed.</p>
-     <div class="result-row"><span class="muted">Strategy</span><strong>2 team-total unders + 1 game over</strong></div>
+     <div class="result-row"><span class="muted">Prediction engine</span><strong>Independent team totals + game total</strong></div>
      <div class="result-row"><span class="muted">Individual leg range</span><strong>-400 to -600</strong></div>
-     <div class="result-row"><span class="muted">Three-leg structure</span><strong>2 team-total UNDERS + 1 game OVER</strong></div>
+     <div class="result-row"><span class="muted">Three-leg structure</span><strong>Any Over / Under combination</strong></div>
      <div class="result-row"><span class="muted">Payout calculation</span><strong>Actual combined odds · no boost</strong></div>
     </section>
    </div>
@@ -111,8 +111,9 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
   <section class="panel">
    <div class="panel-head"><div><div class="section-kicker">PREGAME ANALYSIS</div><h2>Pregame Matchup Analysis</h2></div><button class="boost" id="refreshPregame" type="button">↻ Scan pregame odds</button></div>
    <div class="sub" id="pregameStatus">Waiting for pregame odds…</div>
-   <div class="sub" style="margin:12px 0">Pregame team and game total markets will be evaluated here using matchup statistics and market context.</div>
-   <div class="notice">Pregame rankings will use matchup statistics, team performance, market consensus and line movement. No live-game signals are used here.</div>
+   <div class="sub" style="margin:12px 0">Independent team scoring projections from ESPN season-to-date points for / points against, with early-season regression. Live projections remain in the GFI Live Game tab.</div>
+   <div class="notice">Pregame projections are matchup estimates, not calibrated win probabilities. A team projection is only produced when both teams have usable scoring and defensive averages.</div>
+   <div class="games" id="pregameGamesList" style="margin-top:12px"><div class="empty">Loading pregame team-total projections…</div></div>
   </section>
  </section>
  <section class="page" id="page-odds">
@@ -131,7 +132,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
  </section>
  <section class="page" id="page-threeleg">
   <section class="panel"><div class="panel-head"><div><div class="section-kicker">PARLAY CONSTRUCTION</div><h2>Three-Leg Builder</h2></div></div>
-   <div class="sub">Current strategy scanner: two team-total UNDERS and one full-game OVER, from three different games at the same sportsbook. Shows actual combined odds without a boost.</div>
+   <div class="sub">Flexible scanner: team total Over or Under, and game total Over or Under. Three different games, same sportsbook, actual combined odds without a boost.</div>
    <div class="games" id="threeLegOpportunityList" style="margin-top:12px"><div class="empty">Scanning available three-leg combinations…</div></div>
   </section>
  </section>
@@ -212,6 +213,37 @@ async function loadGames(){
  catch(e){$('feedStatus').textContent="Scoreboard unavailable: "+e.message;$('games').innerHTML='<div class="empty">Could not load the ESPN scoreboard. The parlay calculator remains available.</div>';return false}
  finally{$('refresh').disabled=false}
 }
+function renderPregame(data){
+ const target=$("pregameGamesList");
+ const upcoming=(data.games||[]).filter(game=>game.state!=="in");
+ if(!upcoming.length){target.innerHTML='<div class="empty">No upcoming NCAA games are listed for this date.</div>';return;}
+ target.innerHTML=upcoming.map(game=>{
+  const p=game.prediction||{},home=p.home||{},away=p.away||{};
+  const ready=p.status==="PREGAME_PROJECTION";
+  const projection=ready?'<div class="calc-grid"><div class="calc-item"><small>'+esc(home.name||game.home.name)+' PROJECTED</small><strong>'+Number(home.projectedFinal).toFixed(1)+'</strong></div><div class="calc-item"><small>'+esc(away.name||game.away.name)+' PROJECTED</small><strong>'+Number(away.projectedFinal).toFixed(1)+'</strong></div><div class="calc-item"><small>GAME TOTAL PROJECTED</small><strong>'+Number(p.gameTotal).toFixed(1)+'</strong></div></div>':'<div class="notice">Projection unavailable: '+esc(p.note||"Team stats are incomplete.")+'</div>';
+  const quality=game.dataQuality||{};
+  return '<div class="game-card"><div class="game-top"><strong>'+esc(game.away.name)+' at '+esc(game.home.name)+'</strong><span class="status">'+esc(game.status)+'</span></div>'+projection+'<div class="sub" style="margin-top:8px">ESPN season stats · '+(quality.awayGamesPlayed||0)+' away games / '+(quality.homeGamesPlayed||0)+' home games · '+(p.paceFactor?'Pace factor '+p.paceFactor:'League-average pace')+'</div></div>';
+ }).join("");
+}
+async function loadPregame(){
+ $("pregameStatus").textContent="Loading ESPN season-to-date team scoring and defensive stats…";
+ try{
+  const response=await fetch('/api/pregame?_ts='+Date.now(),{cache:'no-store'});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
+  window.latestPregameData=data;
+  renderPregame(data);
+  if(window.latestOddsData)renderOdds(window.latestOddsData);
+  $("pregameStatus").textContent="ESPN standings · "+data.teamStatsCount+" teams with usable stats · Updated "+new Date(data.updated).toLocaleTimeString();
+  return true;
+ }catch(error){
+  $("pregameStatus").textContent="Pregame predictions unavailable: "+error.message;
+  $("pregameGamesList").innerHTML='<div class="empty">Could not load pregame team-total predictions. '+esc(error.message)+'</div>';
+  return false;
+ }
+}
+$("refreshPregame").addEventListener("click",loadPregame);
+
 $('refresh').addEventListener('click',loadGames);
 function fmtOdds(price){if(price===null||price===undefined)return "—";return Number(price)>0?"+"+price:String(price)}
 function renderOpportunityGroup(targetId,picks,emptyText){
@@ -219,13 +251,49 @@ function renderOpportunityGroup(targetId,picks,emptyText){
  if(!picks.length){target.innerHTML='<div class="empty">'+emptyText+'</div>';return}
  target.innerHTML=picks.map(renderOpportunity).join("");
 }
+function predictionForLeg(leg){
+ const parts=String(leg.matchup||"").split(" at ");
+ if(parts.length!==2)return null;
+ const awayKey=cleanTeamName(parts[0]),homeKey=cleanTeamName(parts[1]);
+ const matches=game=>{
+  const away=cleanTeamName(game.away?.name||""),home=cleanTeamName(game.home?.name||"");
+  return (away===awayKey||away.includes(awayKey)||awayKey.includes(away))&&(home===homeKey||home.includes(homeKey)||homeKey.includes(home));
+ };
+ const live=(window.latestLiveData?.games||[]).find(game=>!game.error&&matches(game));
+ const pregame=(window.latestPregameData?.games||[]).find(matches);
+ const game=live||pregame;
+ if(!game)return null;
+ const p=game.teamTotals||game.prediction||{};
+ let projection=null;
+ if(leg.market==="Game total")projection=Number(p.gameTotal??game.projection?.total);
+ else{
+  const teamKey=cleanTeamName(leg.team),homeKey2=cleanTeamName(game.home?.name||""),awayKey2=cleanTeamName(game.away?.name||"");
+  if(teamKey===homeKey2||homeKey2.includes(teamKey)||teamKey.includes(homeKey2))projection=Number(p.home?.projectedFinal??game.projection?.homeProjectedPoints);
+  else if(teamKey===awayKey2||awayKey2.includes(teamKey)||teamKey.includes(awayKey2))projection=Number(p.away?.projectedFinal??game.projection?.awayProjectedPoints);
+ }
+ if(!Number.isFinite(projection))return null;
+ const edge=Number((projection-Number(leg.point)).toFixed(1));
+ const side=String(leg.side||"").toUpperCase();
+ return {...leg,projection,edge,modelAligned:(side==="OVER"&&edge>0)||(side==="UNDER"&&edge<0)};
+}
+function enrichOpportunity(item){
+ const legs=(item.legs||[]).map(predictionForLeg);
+ if(legs.some(leg=>!leg))return {...item,modelReady:false,modelAligned:false};
+ return {...item,legs,modelReady:true,modelAligned:legs.every(leg=>leg.modelAligned)};
+}
 function renderOpportunities(data){
- const picks=data.threeLegOpportunities||[];
- renderOpportunityGroup('threeLegOpportunityList',picks,'No three-leg combinations currently meet the leg filters.');
+ const enriched=(data.threeLegOpportunities||[]).map(enrichOpportunity);
+ const ready=enriched.filter(item=>item.modelReady);
+ const picks=ready.filter(item=>item.modelAligned).slice(0,50);
+ if(!ready.length){
+  renderOpportunityGroup('threeLegOpportunityList',[],'Waiting for pregame or live team-total projections to match sportsbook legs.');
+  return;
+ }
+ renderOpportunityGroup('threeLegOpportunityList',picks,'No three-leg combinations currently have all three legs aligned with the prediction model.');
 }
 function renderOpportunity(item){
- return '<div class="game-card"><div class="game-top"><strong>'+esc(item.bookTitle)+'</strong><span class="status">THREE LEGS</span></div>'+
- item.legs.map((leg,i)=>'<div class="result-row"><span><strong>'+ (i+1)+'. '+esc(leg.market)+'</strong><br><span class="muted">'+esc(leg.team?leg.team+' · '+leg.matchup:leg.matchup)+' · '+(leg.point??'—')+'</span></span><span style="text-align:right"><strong>'+fmtOdds(leg.price)+'</strong>'+(leg.bookLink?'<br><a href="'+esc(leg.bookLink)+'" target="_blank" rel="noopener" style="color:var(--cyan);font-size:9px">Book link ↗</a>':'')+'</span></div>').join("")+
+ return '<div class="game-card"><div class="game-top"><strong>'+esc(item.bookTitle)+'</strong><span class="status">MODEL-ALIGNED · THREE LEGS</span></div>'+
+ item.legs.map((leg,i)=>'<div class="result-row"><span><strong>'+(i+1)+'. '+esc(leg.market)+' · '+esc(String(leg.side||"").toUpperCase())+'</strong><br><span class="muted">'+esc(leg.team?leg.team+' · '+leg.matchup:leg.matchup)+' · Line '+(leg.point??'—')+' · Model '+leg.projection.toFixed(1)+' · Edge '+(leg.edge>0?'+':'')+leg.edge.toFixed(1)+'</span></span><span style="text-align:right"><strong>'+fmtOdds(leg.price)+'</strong>'+(leg.bookLink?'<br><a href="'+esc(leg.bookLink)+'" target="_blank" rel="noopener" style="color:var(--cyan);font-size:9px">Book link ↗</a>':'')+'</span></div>').join("")+
  '<div class="result-row"><span class="muted">Actual combined odds</span><strong style="color:var(--green)">'+(item.baseAmerican>0?'+':'')+item.baseAmerican+'</strong></div></div>';
 }
 let oddsScoreGames = [];
@@ -686,11 +754,11 @@ async function refreshAllData(){
  button.dataset.refreshing="true";button.disabled=true;
  $('floatingRefreshLabel').textContent="Refreshing all data…";
  const started=Date.now();
- const results=await Promise.all([loadGames(),loadLive(),loadOdds()]);
+ const results=await Promise.all([loadGames(),loadLive(),loadOdds(),loadPregame()]);
  const failed=results.filter(result=>result===false).length;
  button.dataset.refreshing="false";button.disabled=false;
  $('floatingRefreshLabel').textContent="Refresh all data";
- $('feedStatus').textContent=(failed?"Refresh finished with "+failed+" source error(s).":"All three sources checked.")+" · Finished "+new Date().toLocaleTimeString()+" · "+((Date.now()-started)/1000).toFixed(1)+"s";
+ $('feedStatus').textContent=(failed?"Refresh finished with "+failed+" source error(s).":"All data feeds checked.")+" · Finished "+new Date().toLocaleTimeString()+" · "+((Date.now()-started)/1000).toFixed(1)+"s";
 }
 $('floatingRefresh').addEventListener('click',refreshAllData);
 setInterval(() => { if (!document.hidden) loadLive(); }, 15000);
@@ -714,6 +782,6 @@ async function loadOdds(){
 }
 $('refreshOddsBoard').addEventListener('click',loadOdds);
 
-renderSignalHistory();renderSignalPerformance();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);setInterval(()=>{if(!document.hidden)loadOdds()},300000);
+renderSignalHistory();renderSignalPerformance();loadGames();loadOdds();loadLive();loadPregame();setInterval(()=>{if(!document.hidden)loadGames()},30000);setInterval(()=>{if(!document.hidden)loadOdds()},300000);
 </script>
 </body></html>
