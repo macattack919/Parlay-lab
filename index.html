@@ -328,11 +328,13 @@ function renderAlternatePace(current,remaining,observed,key){
  const value=alternatePaceTargets[key]??"";
  const id="altPaceResult-"+key.replace(/[^a-zA-Z0-9_-]/g,"");
  const target=Number(value),needed=target-current;
- const pace=Number.isFinite(target)&&target>0&&remaining>0?needed/remaining:null;
+ const validRemaining=Number.isFinite(Number(remaining))&&Number(remaining)>0;
+ const pace=Number.isFinite(target)&&target>0&&validRemaining?needed/Number(remaining):null;
+ const validObserved=observed!==null&&observed!==undefined&&Number.isFinite(Number(observed));
  return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #29445e">'+
   '<label style="font-size:10px;color:var(--muted);white-space:nowrap">ALT TOTAL <input class="alt-pace-target" data-game-key="'+esc(key)+'" data-current="'+current+'" data-remaining="'+remaining+'" type="number" min="0" step="0.5" placeholder="145.5" value="'+esc(value)+'" style="width:88px;margin-left:5px;padding:6px 7px;border-radius:6px;background:#10283d;color:#e8f2fa;border:1px solid #41617a"></label>'+
   '<span class="sub" id="'+id+'">'+(pace===null?'Enter a total':needed<=0?'Already reached':pace.toFixed(2)+' required pts/min')+'</span>'+
-  '<span class="sub">Current pace '+(observed===null?'—':observed.toFixed(2)+' pts/min')+'</span></div>';
+  '<span class="sub">Current pace '+(validObserved?Number(observed).toFixed(2)+' pts/min':'—')+'</span></div>';
 }
 document.addEventListener("input",event=>{
  const input=event.target.closest(".alt-pace-target");
