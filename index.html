@@ -337,7 +337,6 @@ function renderOdds(data){
   liveEntries.push({score,providerOnly:source==="live",source});
  };
  liveFeedGames.forEach(game=>addEntry({...game,state:"in"},"live"));
- updatePaceCalculatorGames(liveEntries);
  liveScores.forEach(game=>addEntry(game,"scoreboard"));
  (data.events||[]).filter(event=>event.live===true).forEach(event=>addEntry({
   id:event.id,state:"in",away:{name:event.awayTeam,score:null},home:{name:event.homeTeam,score:null}
