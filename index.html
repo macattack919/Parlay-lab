@@ -46,6 +46,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
  <nav>
   <button class="nav active" data-view="dashboard">Dashboard</button>
   <button class="nav" data-view="live">Live Game</button>
+  <button class="nav" data-view="margin">Margin Lab</button>
   <button class="nav" data-view="pregame">Pregame</button>
   <button class="nav" data-view="odds">Odds Board</button>
   <button class="nav" data-view="threeleg">Three-Leg</button>
@@ -105,6 +106,14 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
     <div id="signalHistory" class="sub">No signals logged yet.</div>
     <div class="notice">The 5.0–5.5 PPM and 8–12 minute performance segments in TTLU include both Over and Under signals. Parlay Lab records the model direction and only sends an actionable alert when its live projection has a 5-point edge. Triple Dipper is evaluated as an Under signal using its published game-state and pace thresholds.</div>
    </section>
+  </section>
+ </section>
+ <section class="page" id="page-margin">
+  <section class="panel">
+   <div class="panel-head"><div><div class="section-kicker">LATE-GAME WINNING MARGIN MODEL</div><h2>Winning Margin Intelligence</h2></div><button class="boost" type="button" onclick="loadLive()">↻ Refresh</button></div>
+   <div class="sub" id="marginStatus">Monitoring second-half games with 8 minutes or less remaining. No sportsbook odds feed required.</div>
+   <div class="notice">Estimates are model-based, not calibrated betting probabilities yet. The model uses GFI team projections and a time-sensitive margin-uncertainty estimate. Compare the predicted range with the sportsbook's winning-margin bands before placing a bet.</div>
+   <div class="games" id="marginGames" style="margin-top:12px"><div class="empty">Waiting for live second-half games…</div></div>
   </section>
  </section>
  <section class="page" id="page-pregame">
@@ -597,6 +606,41 @@ function renderFilteredLiveGames(){
  const shown=liveSignalCards.filter(card=>isWatched(card.watchKey)||liveSignalFilter==="ALL"||card.signal===liveSignalFilter).slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
  list.innerHTML=shown.length?shown.map(card=>card.html).join(""):'<div class="empty">No games in this signal category right now.</div>';
 }
+function marginNormalCdf(x,mean,sd){
+ const z=(x-mean)/(sd*Math.SQRT2),t=1/(1+0.3275911*Math.abs(z));
+ const erf=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z);
+ return 0.5*(1+Math.sign(z)*erf);
+}
+function renderMarginLab(data){
+ const target=$("marginGames");if(!target)return;
+ const games=(data?.games||[]).filter(g=>!g.error&&Number(g.period)>=2&&Number(g.projection?.remainingMinutes)<=8&&Number(g.projection?.remainingMinutes)>0);
+ $("marginStatus").textContent="Late second-half games · Updated "+new Date(data?.updated||Date.now()).toLocaleTimeString()+" · Showing H2 / OT with 8:00 or less remaining";
+ if(!games.length){target.innerHTML='<div class="empty">No games currently meet the late-game window. This tab will populate automatically as games reach the final 8 minutes.</div>';return;}
+ const bands=[[1,3],[4,6],[7,9],[10,12],[13,15],[16,Infinity]];
+ const cards=games.map(g=>{
+  const home=Number(g.home?.score||0),away=Number(g.away?.score||0),leaderIsHome=home>=away;
+  const leader=leaderIsHome?g.home:g.away,trailer=leaderIsHome?g.away:g.home,lead=Math.abs(home-away);
+  const p=g.projection||{},remaining=Number(p.remainingMinutes);
+  const leaderProjected=Number(leaderIsHome?p.homeProjectedPoints:p.awayProjectedPoints);
+  const trailerProjected=Number(leaderIsHome?p.awayProjectedPoints:p.homeProjectedPoints);
+  const hasProjection=Number.isFinite(leaderProjected)&&Number.isFinite(trailerProjected);
+  const mean=hasProjection?leaderProjected-trailerProjected:lead;
+  const sd=2.2+1.15*Math.sqrt(remaining);
+  const probability=(lo,hi)=>Math.max(0,(hi===Infinity?1:marginNormalCdf(hi+0.5,mean,sd))-marginNormalCdf(lo-0.5,mean,sd));
+  const values=bands.map(([lo,hi])=>probability(lo,hi));
+  const lose=marginNormalCdf(0.5,mean,sd);
+  const bestIndex=values.indexOf(Math.max(...values));
+  const best=bands[bestIndex],bestLabel=best[1]===Infinity?best[0]+"+":best[0]+"–"+best[1];
+  const pct=v=>(v*100).toFixed(1)+"%";
+  const rows=bands.map(([lo,hi],i)=>'<div class="calc-item"><small>'+lo+(hi===Infinity?'+':'–'+hi)+' POINTS</small><strong>'+pct(values[i])+'</strong></div>').join("");
+  return '<div class="game-card"><div class="game-top"><strong>'+esc(g.matchup||((g.away?.name||"Away")+" at "+(g.home?.name||"Home")))+'</strong><span class="status">'+formatHalf(g.period)+' · '+esc(g.clock)+'</span></div>'+
+   '<div class="teams"><div class="team">'+esc(leader?.name||"Current leader")+' <span class="sub">LEADING</span></div><div class="score">'+(leaderIsHome?home:away)+'</div><div class="team">'+esc(trailer?.name||"Opponent")+'</div><div class="score">'+(leaderIsHome?away:home)+'</div></div>'+
+   '<div class="calc-grid" style="grid-template-columns:repeat(3,1fr)"><div class="calc-item"><small>CURRENT LEAD</small><strong>'+lead+'</strong></div><div class="calc-item"><small>PROJECTED FINAL MARGIN</small><strong>'+(hasProjection?(mean>0?"+":"")+mean.toFixed(1):"—")+'</strong></div><div class="calc-item"><small>CHANCE LEADER WINS</small><strong>'+pct(1-lose)+'</strong></div></div>'+
+   '<div class="sub" style="margin:10px 0 6px">ESTIMATED FINAL MARGIN · '+esc(leader?.name||"Leader")+'</div><div class="calc-grid" style="grid-template-columns:repeat(3,1fr)">'+rows+'</div>'+
+   '<div class="notice">Most likely band: <strong>'+bestLabel+'</strong> ('+pct(values[bestIndex])+') · '+(hasProjection?'Based on GFI projected team scores.':'GFI team projections unavailable; using current margin as a temporary center.')+' Estimated uncertainty ±'+sd.toFixed(1)+' points.</div></div>';
+ }).sort((a,b)=>0);
+ target.innerHTML=cards.join("");
+}
 function renderLiveGames(data) {
  const list = $('liveGamesList'), games = data.games || [];
  $('liveStatus').textContent = games.length + ' live NCAA games · ' + (data.successfulCount || 0) + ' with detailed data · Updated ' + new Date(data.updated || Date.now()).toLocaleTimeString();
@@ -758,6 +802,7 @@ async function loadLive() {
   if (!response.ok) throw new Error(data.error || ('Request failed ' + response.status));
   window.latestLiveData=data;
   renderLiveGames(data);
+  renderMarginLab(data);
   evaluateSignalBoard(data);
   if(window.latestOddsData)renderOdds(window.latestOddsData);
   $('liveStatus').textContent += ' · Checked ' + new Date().toLocaleTimeString();
