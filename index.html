@@ -25,6 +25,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
 .watch-game{border:1px solid #41617a;background:#10283d;color:#a9c6d9;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800;letter-spacing:.4px;cursor:pointer;margin-right:7px;white-space:nowrap}
 .watch-game.active{background:#173d55;border-color:#58c8ed;color:#75e3ff}
 .watched-game{border-color:#58c8ed;box-shadow:0 0 0 1px #58c8ed44}
+.slate-time{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;border:1px solid #31516d;border-radius:9px;background:#091a2b;font-variant-numeric:tabular-nums}.slate-time strong{font-size:13px;color:#eaf6ff}.slate-time span{font-size:13px;font-weight:900;color:#7dd3fc;white-space:nowrap}.slate-time small{font-size:10px;color:var(--muted);text-align:right}@media(max-width:440px){.slate-time{align-items:flex-start;flex-direction:column;gap:3px}.slate-time small{text-align:left}}
 </style>
 </head>
 <body>
@@ -214,9 +215,25 @@ let games=[];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatHalf(period){const n=Number(period);return n===1?'H1':n===2?'H2':n>2?'OT'+(n-2):'Period '+esc(period??'—')}
 function renderGames(){
-
  if(!games.length){$('games').innerHTML='<div class="empty">No NCAA games are listed for this date. Check back during the season or refresh.</div>';return}
- $('games').innerHTML=games.map(g=>{const status=(g.status||"Scheduled").toUpperCase();return `<div class="game-card"><div class="game-top"><span>${esc(g.shortName||g.name||"NCAA matchup")}</span><span class="status">${esc(status)}</span></div><div class="teams"><div class="team">${esc(g.away?.name||"Away")}</div><div class="score">${Number(g.away?.score??0)}</div><div class="team">${esc(g.home?.name||"Home")}</div><div class="score">${Number(g.home?.score??0)}</div></div><div class="sub" style="margin-top:8px">${g.state==="in"?formatHalf(g.period)+" · "+esc(g.clock):esc(g.date||"")}</div></div>`}).join("");
+ const sorted=[...games].sort((a,b)=>{
+  const at=Date.parse(a.date||"")||Number.MAX_SAFE_INTEGER;
+  const bt=Date.parse(b.date||"")||Number.MAX_SAFE_INTEGER;
+  return at-bt;
+ });
+ const dateFmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",month:"short",day:"numeric"});
+ const timeFmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit",hour12:true});
+ $('games').innerHTML=sorted.map(g=>{
+  const status=(g.status||"Scheduled").toUpperCase();
+  const start=g.date?new Date(g.date):null;
+  const validStart=start&&!Number.isNaN(start.getTime());
+  const dateLabel=validStart?dateFmt.format(start):"Date unavailable";
+  const timeLabel=validStart?timeFmt.format(start)+" ET":"Time unavailable";
+  const timeBlock=g.state==="in"
+   ? '<div class="slate-time"><strong>LIVE</strong><span>'+esc(formatHalf(g.period)+' · '+g.clock)+'</span><small>'+esc(dateLabel)+' · '+esc(timeLabel)+'</small></div>'
+   : '<div class="slate-time"><strong>'+esc(dateLabel)+'</strong><span>'+esc(timeLabel)+'</span></div>';
+  return '<div class="game-card"><div class="game-top"><span>'+esc(g.shortName||g.name||"NCAA matchup")+'</span><span class="status">'+esc(status)+'</span></div><div class="teams"><div class="team">'+esc(g.away?.name||"Away")+'</div><div class="score">'+Number(g.away?.score??0)+'</div><div class="team">'+esc(g.home?.name||"Home")+'</div><div class="score">'+Number(g.home?.score??0)+'</div></div>'+timeBlock+'</div>';
+ }).join("");
 }
 async function loadGames(){
  $('feedStatus').textContent="Refreshing ESPN scoreboard…";$('refresh').disabled=true;
