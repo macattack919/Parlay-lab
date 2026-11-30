@@ -120,15 +120,6 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="panel-head"><div><div class="section-kicker">PROPLINE · LIVE ODDS</div><h2>Team Totals & Game Totals</h2></div><button class="boost" id="refreshOddsBoard" type="button">↻ Refresh lines</button></div>
    <div class="sub" id="oddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
    <div class="sub" id="oddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
-   <section class="panel" id="alternatePaceCalculator" style="margin-top:14px;border:1px solid #31516a">
-    <div class="panel-head"><div><div class="section-kicker">ALTERNATE TOTAL PLANNING</div><h3 style="margin:0">Live Scoring Pace Calculator</h3></div><span class="sub">Manual target</span></div>
-    <div class="sub">Choose a live game and enter an alternate full-game total. The calculator shows the scoring pace required from now until the end of regulation.</div>
-    <div class="grid" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(120px,1fr);gap:10px;margin-top:12px">
-     <label class="sub">Live game<select id="paceCalcGame" style="display:block;width:100%;margin-top:5px;padding:10px;border-radius:8px;background:#10283d;color:#e8f2fa;border:1px solid #41617a"><option value="">Waiting for live games…</option></select></label>
-     <label class="sub">Target total<input id="paceCalcTarget" type="number" step="0.5" min="0" placeholder="e.g. 145.5" style="display:block;width:100%;margin-top:5px;padding:10px;border-radius:8px;background:#10283d;color:#e8f2fa;border:1px solid #41617a"></label>
-    </div>
-    <div id="paceCalcResult" class="notice" style="margin-top:10px">Select a live game and enter a target total to calculate the required pace.</div>
-   </section>
    <div class="signal-filters" id="oddsSignalFilters" aria-label="Filter odds board by signal">
     <button class="signal-filter active" type="button" data-filter="ALL">ALL <strong id="oddsCountAll">0</strong></button>
     <button class="signal-filter" type="button" data-filter="GREEN">OVER <strong id="oddsCountGreen">0</strong></button>
@@ -306,30 +297,29 @@ function renderFilteredOdds(){
  $("oddsGamesList").innerHTML=shown.length?shown.map(card=>card.html).join(""):'<div class="empty">No games in this signal category right now.</div>';
 }
 
-let paceCalcGames=[];
-function updatePaceCalculatorGames(entries){
- paceCalcGames=entries.map(entry=>entry.score);
- const select=$("paceCalcGame");if(!select)return;
- const previous=select.value;
- select.innerHTML=paceCalcGames.map((game,index)=>'<option value="'+index+'">'+esc(game.away?.name||"Away")+' at '+esc(game.home?.name||"Home")+'</option>').join("")||'<option value="">No live games</option>';
- if(previous&&Number(previous)<paceCalcGames.length)select.value=previous;
- updatePaceCalculator();
+const alternatePaceTargets={};
+function renderAlternatePace(current,remaining,observed,key){
+ const value=alternatePaceTargets[key]??"";
+ const id="altPaceResult-"+key.replace(/[^a-zA-Z0-9_-]/g,"");
+ const target=Number(value),needed=target-current;
+ const pace=Number.isFinite(target)&&target>0&&remaining>0?needed/remaining:null;
+ return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #29445e">'+
+  '<label style="font-size:10px;color:var(--muted);white-space:nowrap">ALT TOTAL <input class="alt-pace-target" data-game-key="'+esc(key)+'" data-current="'+current+'" data-remaining="'+remaining+'" type="number" min="0" step="0.5" placeholder="145.5" value="'+esc(value)+'" style="width:88px;margin-left:5px;padding:6px 7px;border-radius:6px;background:#10283d;color:#e8f2fa;border:1px solid #41617a"></label>'+
+  '<span class="sub" id="'+id+'">'+(pace===null?'Enter a total':needed<=0?'Already reached':pace.toFixed(2)+' required pts/min')+'</span>'+
+  '<span class="sub">Current pace '+(observed===null?'—':observed.toFixed(2)+' pts/min')+'</span></div>';
 }
-function updatePaceCalculator(){
- const result=$("paceCalcResult"),select=$("paceCalcGame"),targetInput=$("paceCalcTarget");
- if(!result||!select||!targetInput)return;
- const game=paceCalcGames[Number(select.value)],target=Number(targetInput.value);
- if(!game){result.textContent="No live games are available to calculate.";return;}
- const live=(window.latestLiveData?.games||[]).find(item=>gameWatchKey(item.away?.name,item.home?.name)===gameWatchKey(game.away?.name,game.home?.name));
- const projection=live?.projection||game.projection||{};
- const current=Number(projection.currentTotal??(Number(game.away?.score||0)+Number(game.home?.score||0)));
- const remaining=Number(projection.remainingMinutes);
- if(!Number.isFinite(target)||target<=0){result.textContent="Enter an alternate total to see the required scoring pace.";return;}
- if(!Number.isFinite(remaining)||remaining<=0){result.textContent="Remaining game time is unavailable. Cannot calculate a reliable pace.";return;}
- const needed=target-current,ppm=needed/remaining,observed=Number.isFinite(Number(projection.elapsedMinutes))&&Number(projection.elapsedMinutes)>0?current/Number(projection.elapsedMinutes):null;
- const state=needed<=0?"The current score has already reached this target.": "Required scoring pace: "+ppm.toFixed(2)+" points per minute for the remaining "+remaining.toFixed(2)+" minutes.";
- result.innerHTML='<strong>'+esc(game.away?.name||"Away")+' '+Number(game.away?.score||0)+' – '+Number(game.home?.score||0)+' '+esc(game.home?.name||"Home")+'</strong><br>Current total: <strong>'+current+'</strong> · Target: <strong>'+target.toFixed(1)+'</strong><br>'+state+(observed!==null?'<br>Scoring pace so far: '+observed.toFixed(2)+' points/min':'')+'<br><span class="sub">This is a pace calculation, not a probability or prediction. It does not account for overtime, fouling, or changes in game tempo.</span>';
-}
+document.addEventListener("input",event=>{
+ const input=event.target.closest(".alt-pace-target");
+ if(!input)return;
+ alternatePaceTargets[input.dataset.gameKey]=input.value;
+ const output=input.closest(".game-card")?.querySelector('[id^="altPaceResult-"]');
+ if(!output)return;
+ const current=Number(input.dataset.current),remaining=Number(input.dataset.remaining),target=Number(input.value);
+ if(!Number.isFinite(target)||target<=0){output.textContent="Enter a total";return;}
+ if(!Number.isFinite(remaining)||remaining<=0){output.textContent="Time unavailable";return;}
+ const needed=target-current;
+ output.textContent=needed<=0?"Already reached":(needed/remaining).toFixed(2)+" required pts/min";
+});
 
 function renderOdds(data){
  const cleanForLive=value=>cleanTeamName(value);
@@ -638,7 +628,7 @@ function renderLiveGames(data) {
    '<div class="total-focus-cell current"><small>CURRENT SCORE TOTAL</small><strong>'+current+'</strong></div>'+
    '<div class="total-focus-cell projected"><small>GFI PROJECTED FINAL</small><strong>'+(Number.isFinite(Number(p.total))?Number(p.total).toFixed(1):'—')+'</strong></div>'+
    '<div class="total-focus-cell market"><small>SPORTSBOOK LIVE FULL-GAME TOTALS</small>'+(lines?'<div class="book-lines">'+lines.map(line=>'<span class="book-chip">'+esc(line.book)+' <b>'+line.point+'</b></span>').join('')+'</div>':'<div class="sub" style="margin-top:6px">Waiting for FanDuel / DraftKings line</div>')+'</div>'+
-   '<div class="total-focus-note">Model vs market: '+(edge===null?'—':(edge>0?'+':'')+edge.toFixed(1)+' pts')+' · Scoring pace '+(scoringPace===null?'—':scoringPace.toFixed(2)+' pts/min')+' · Needed '+(neededPace===null?'—':neededPace.toFixed(2)+' pts/min')+'</div></div>';
+   '<div class="total-focus-note">Model vs market: '+(edge===null?'—':(edge>0?'+':'')+edge.toFixed(1)+' pts')+' · Scoring pace '+(scoringPace===null?'—':scoringPace.toFixed(2)+' pts/min')+' · Needed '+(neededPace===null?'—':neededPace.toFixed(2)+' pts/min')+'</div>'+renderAlternatePace(current,remaining,scoringPace,gameWatchKey(g.away?.name,g.home?.name))+'</div>';
   const clearedBookText = clearedLines.map(line=>esc(line.book)+' '+line.point).join(', ');
   const signalBlock = '<div style="margin:10px 0;padding:12px;border-radius:9px;border:1px solid '+signalColor+'66;background:'+signalColor+'18"><div style="font-weight:900;color:'+signalColor+';font-size:15px;letter-spacing:.7px">'+signalLabel+'</div><div class="sub" style="margin-top:4px;color:var(--text)">'+(totalCleared?'Current combined score ('+current+') is above the displayed full-game total at '+clearedBookText+'. This may be a stale feed or market discrepancy—not a guaranteed win. Verify the exact full-game market, refresh the line, and confirm the wager is accepted. A sportsbook may void a bet if the outcome was already determined.':linesLocked?'No FanDuel/DraftKings live total is currently available with 3 minutes or less remaining. The market may be closed.':suppressedUnder?underGuardrail.reason:edge===null?'Waiting for a matched live sportsbook total and a usable model projection.':signal==='OVER'?'Model projection is at least 5 points above the FanDuel/DraftKings line.':signal==='UNDER'?'Model projection is at least 5 points below the FanDuel/DraftKings line.':'Model is within 5 points of the live line; wait for a clearer edge.')+'</div></div>';
   const quality = [q.boxScoreAvailable ? 'Box score ✓' : 'Box score pending', q.playByPlayAvailable ? 'Play-by-play ✓' : 'Play-by-play pending', q.situationAvailable ? 'Fouls/timeouts ✓' : 'Fouls/timeouts unavailable'].join(' · ');
