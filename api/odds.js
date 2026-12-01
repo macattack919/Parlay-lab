@@ -105,6 +105,7 @@ export default async function handler(req, res) {
           key: book.key,
           title: book.title || book.key,
           link: book.link || null,
+          pregameOnly: Boolean(book.pregame_only),
           markets: (book.markets || [])
             .filter(market => market.key === "totals")
             .map(market => ({
