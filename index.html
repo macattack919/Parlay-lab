@@ -321,7 +321,7 @@ document.querySelectorAll("#oddsSignalFilters [data-filter]").forEach(button=>bu
  renderFilteredOdds();
 }));
 function renderFilteredOdds(){
- const shown=oddsSignalCards.filter(card=>isWatched(card.watchKey)||!card.hasMarket||oddsSignalFilter==="ALL"||card.signal===oddsSignalFilter).slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
+ const shown=oddsSignalCards.filter(card=>oddsSignalFilter==="ALL"||card.signal===oddsSignalFilter).slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
  $("oddsGamesList").innerHTML=shown.length?shown.map(card=>card.html).join(""):'<div class="empty">No games in this signal category right now.</div>';
 }
 
