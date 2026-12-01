@@ -140,6 +140,25 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
   <section class="panel" style="background:#091727">
    <div class="panel-head"><div><div class="section-kicker">MARKET BEHAVIOR RESEARCH</div><h2>Late-Game Line Movement Log</h2></div><button class="boost" id="exportOddsMovement" type="button">Export CSV</button></div>
    <div class="sub" id="oddsMovementStatus">Captures live game totals and team totals with game clock, score, sportsbook, line and price at each odds refresh.</div>
+   <h3 style="margin:18px 0 6px">Odds Feed Monitor</h3>
+   <div class="sub">Separates PropLine's published book freshness from Parlay Lab's own request and display timing. Book freshness is account-wide across sports; it is not a guarantee that a specific NCAA event has a fresh line.</div>
+   <div class="metrics" style="margin:12px 0">
+    <div class="metric"><label>LAST ODDS CHECK</label><strong id="feedMonitorLastCheck">—</strong><small id="feedMonitorLastCheckNote">Waiting for odds response</small></div>
+    <div class="metric"><label>REQUEST TIME</label><strong id="feedMonitorRequestTime">—</strong><small>Browser round trip</small></div>
+    <div class="metric"><label>LIVE BOOKS FOUND</label><strong id="feedMonitorBooks">—</strong><small>FanDuel / DraftKings</small></div>
+    <div class="metric"><label>OBSERVED MOVES</label><strong id="feedMonitorMoves">0</strong><small>Since this page opened</small></div>
+   </div>
+   <div class="result-row"><span class="muted">Odds feed source</span><strong>PropLine · NCAA men's totals</strong></div>
+   <div class="result-row"><span class="muted">App polling schedule</span><strong>15 sec live · 2 min otherwise</strong></div>
+   <div class="result-row"><span class="muted">Source timestamp</span><strong id="feedMonitorSourceTime">Not supplied in bulk odds response</strong></div>
+   <div class="result-row"><span class="muted">Display delay</span><strong id="feedMonitorDisplayDelay">Measured after response</strong></div>
+   <div class="sub" id="feedMonitorStatus" style="margin:10px 0">Waiting for first odds snapshot.</div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px"><h3 style="margin:0">PropLine Book Freshness</h3><button class="boost" id="refreshBookFreshness" type="button">Refresh freshness</button></div>
+   <div class="sub" style="margin:6px 0">Public PropLine operational feed; no API key or odds request quota used.</div>
+   <div id="bookFreshnessList" class="games" style="margin-top:10px"><div class="empty">Loading book freshness…</div></div>
+   <h3 style="margin:18px 0 6px">Observed FanDuel / DraftKings Price Changes</h3>
+   <div class="sub" id="feedMonitorChangeStatus">A move is recorded when a subsequent odds response shows a different line or price. The exact sportsbook change time is unknown unless the provider supplies it.</div>
+   <div id="feedMonitorChangeList" class="games" style="margin-top:10px"><div class="empty">No changes observed yet.</div></div>
    <h3 style="margin:18px 0 6px">DraftKings Alternate Full-Game Total Closures</h3>
    <div class="sub" id="alternateClosureStatus">Tracking when alternate full-game totals disappear while the main total remains available. Requires repeated observations to avoid false closures.</div>
    <div id="alternateClosureList" class="games" style="margin-top:10px"><div class="empty">Waiting for live DraftKings alternate-total observations.</div></div>
@@ -538,6 +557,72 @@ function findLiveGameForOdds(event){
   return (ga===away||ga.includes(away)||away.includes(ga))&&(gh===home||gh.includes(home)||home.includes(gh));
  });
 }
+const FEED_MONITOR_KEY="parlayLab.feedMonitorChanges.v1";
+let feedMonitorChanges=[];
+try{feedMonitorChanges=JSON.parse(localStorage.getItem(FEED_MONITOR_KEY)||"[]")}catch{feedMonitorChanges=[]}
+let feedMonitorMoveCount=0;
+let feedMonitorLastFingerprint=new Map();
+function feedMonitorSet(id,value){const node=$(id);if(node)node.textContent=value}
+function renderFeedMonitorChanges(){
+ const target=$("feedMonitorChangeList"),status=$("feedMonitorChangeStatus");
+ if(!target||!status)return;
+ const recent=feedMonitorChanges.slice(-20).reverse();
+ status.textContent=feedMonitorChanges.length+" observed changes saved on this device · last 7 days. These are first-seen times from our polling, not exact sportsbook change timestamps.";
+ target.innerHTML=recent.length?recent.map(item=>'<div class="result-row"><span><strong>'+esc(item.matchup)+'</strong><br><span class="muted">'+esc(item.book)+' · '+esc(item.market)+(item.team?' · '+esc(item.team):'')+' · '+esc(item.side)+'</span><br><span class="muted">'+new Date(item.observedAt).toLocaleString()+'</span></span><strong>'+esc(item.before)+' → '+esc(item.after)+'</strong></div>').join(""):'<div class="empty">No line or price changes observed yet. Keep Parlay Lab open during live games.</div>';
+ feedMonitorSet("feedMonitorMoves",String(feedMonitorMoveCount));
+}
+function captureFeedMonitor(data,requestMs,receivedAt){
+ const changes=[];
+ (data.events||[]).forEach(event=>(event.bookmakers||[]).forEach(book=>{
+  const bookKey=String(book.key||"").toLowerCase();
+  if(!["fanduel","draftkings"].includes(bookKey))return;
+  (book.markets||[]).forEach(market=>{
+   if(market.key!=="totals"||(market.period&&market.period!=="full"))return;
+   (market.outcomes||[]).forEach(outcome=>{
+    const point=outcome.point??null,price=outcome.price??null;
+    const key=[event.id,bookKey,market.team||"GAME",String(outcome.name||"").toLowerCase(),point].join("|");
+    const value=String(price),prior=feedMonitorLastFingerprint.get(key);
+    if(prior!==undefined&&prior!==value){
+     const matchup=(event.awayTeam||"Away")+" at "+(event.homeTeam||"Home");
+     changes.push({observedAt:new Date(receivedAt).toISOString(),matchup,book:book.title||book.key,market:market.team?"TEAM TOTAL":"GAME TOTAL",team:market.team||null,side:outcome.name||"",before:(point??"—")+" / "+prior,after:(point??"—")+" / "+value});
+    }
+    feedMonitorLastFingerprint.set(key,value);
+   });
+  });
+ }));
+ if(changes.length){
+  feedMonitorChanges.push(...changes);feedMonitorChanges=feedMonitorChanges.filter(item=>Date.now()-Date.parse(item.observedAt)<7*86400000).slice(-500);
+  feedMonitorMoveCount+=changes.length;
+  try{localStorage.setItem(FEED_MONITOR_KEY,JSON.stringify(feedMonitorChanges))}catch{}
+ }
+ feedMonitorSet("feedMonitorLastCheck",new Date(receivedAt).toLocaleTimeString());
+ feedMonitorSet("feedMonitorLastCheckNote",new Date(receivedAt).toLocaleDateString());
+ feedMonitorSet("feedMonitorRequestTime",requestMs+" ms");
+ const books=new Set((data.events||[]).flatMap(event=>(event.bookmakers||[]).map(book=>String(book.key||"").toLowerCase())).filter(key=>["fanduel","draftkings"].includes(key)));
+ feedMonitorSet("feedMonitorBooks",books.size+"/2");
+ feedMonitorSet("feedMonitorSourceTime",data.updated?new Date(data.updated).toLocaleTimeString():"Not supplied in bulk odds response");
+ feedMonitorSet("feedMonitorDisplayDelay",Math.max(0,Date.now()-receivedAt)+" ms since response received");
+ feedMonitorSet("feedMonitorStatus","Measured browser request: "+requestMs+" ms · "+(data.count||0)+" events returned · "+(data.totalMarkets||0)+" total markets in response.");
+ renderFeedMonitorChanges();
+}
+async function loadBookFreshness(){
+ const target=$("bookFreshnessList");if(!target)return;
+ target.innerHTML='<div class="empty">Checking PropLine book freshness…</div>';
+ try{
+  const response=await fetch("/api/freshness?_ts="+Date.now(),{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Freshness request failed");
+  const books=Array.isArray(data.bookmakers)?data.bookmakers:[];
+  const relevant=books.filter(book=>["fanduel","draftkings"].includes(String(book.key||"").toLowerCase()));
+  target.innerHTML=relevant.length?relevant.map(book=>{
+   const age=Number(book.staleness_seconds),ageText=Number.isFinite(age)?(age<60?Math.round(age)+" sec":Math.round(age/60)+" min"):"Unavailable";
+   const classes=book.market_classes&&typeof book.market_classes==="object"?Object.entries(book.market_classes).map(([name,value])=>name+": "+(Number.isFinite(Number(value?.staleness_seconds))?Math.round(Number(value.staleness_seconds))+"s":"—")).join(" · "):"Market-class detail unavailable";
+   const fresh=Number.isFinite(age)&&age<=180;
+   return '<div class="game-card"><div class="game-top"><strong>'+esc(book.title||book.key)+'</strong><span class="status" style="color:'+(fresh?'var(--green)':'var(--amber)')+'">'+(fresh?'RECENT WRITE':'CHECK AGE')+'</span></div><div style="font-size:22px;font-weight:900;margin:6px 0">'+ageText+'</div><div class="sub">Age since latest successful write across any sport</div><div class="sub" style="margin-top:6px">'+esc(classes)+'</div></div>';
+  }).join(""):'<div class="empty">FanDuel and DraftKings were not listed in the public freshness response. Check the response or PropLine coverage.</div>';
+  feedMonitorSet("feedMonitorStatus","Book freshness checked "+new Date().toLocaleTimeString()+" · "+books.length+" books returned.");
+ }catch(error){target.innerHTML='<div class="empty">Could not load PropLine freshness: '+esc(error.message)+'</div>'}
+}
+$("refreshBookFreshness")?.addEventListener("click",loadBookFreshness);
 function captureOddsMovementSnapshots(data){
  const now=Date.now(), additions=[];
  (data.events||[]).forEach(event=>{
@@ -853,12 +938,15 @@ $('floatingRefresh').addEventListener('click',refreshAllData);
 setInterval(() => { if (!document.hidden) loadLive(); }, 15000);
 
 async function loadOdds(){
+ const feedRequestStarted=Date.now();
  $('oddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('refreshOddsBoard').disabled=true;
  try{
   const response=await fetch('/api/odds?_ts='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
   window.latestOddsData=data;
+  const feedReceivedAt=Date.now();
+  captureFeedMonitor(data,feedReceivedAt-feedRequestStarted,feedReceivedAt);
   renderOdds(data);
   captureOddsMovementSnapshots(data);
   captureAlternateTotalClosures(data);
@@ -872,6 +960,6 @@ async function loadOdds(){
 }
 $('refreshOddsBoard').addEventListener('click',loadOdds);
 
-renderSignalHistory();renderSignalPerformance();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);setInterval(()=>{if(!document.hidden)loadOdds()},120000);
+renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);setInterval(()=>{if(!document.hidden)loadOdds()},120000);
 </script>
 </body></html>
