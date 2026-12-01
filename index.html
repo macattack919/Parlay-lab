@@ -268,6 +268,18 @@ function getUnderGuardrail({period,remainingMinutes,margin}){
  return null;
 }
 
+function calculateCurrentScoringPace(current,elapsedMinutes,period,clock){
+ const elapsed=Number(elapsedMinutes);
+ if(Number.isFinite(elapsed)&&elapsed>0&&Number.isFinite(Number(current)))return Number(current)/elapsed;
+ const match=String(clock||"").match(/^(\\d+):(\\d{1,2})$/);
+ const periodNumber=Number(period);
+ if(!match||!Number.isFinite(periodNumber)||periodNumber<1)return null;
+ const minutesLeft=Number(match[1])+Number(match[2])/60;
+ const elapsedFromClock=periodNumber<=2
+  ? (periodNumber-1)*20+(20-minutesLeft)
+  : 40+(periodNumber-3)*5+(5-minutesLeft);
+ return elapsedFromClock>0&&Number.isFinite(Number(current))?Number(current)/elapsedFromClock:null;
+}
 function oddsBoardSignal(event, score){
  if(!score || score.state!=="in") return {key:"YELLOW",label:"WATCH",color:"#f4d58d",reason:"Pregame or waiting for live game data.",live:null,lines:null};
  const liveGames=window.latestLiveData?.games||[];
@@ -290,8 +302,7 @@ function oddsBoardSignal(event, score){
   const books=clearedLines.map(line=>line.book+' '+line.point).join(', ');
   return {key:"YELLOW",label:"⚠ TOTAL CLEARED",color:"#f4b183",reason:"Current score ("+current+") is already above the displayed full-game total at "+books+". Treat this as a possible stale line or market discrepancy—not a bet signal. Confirm the exact market and that the sportsbook accepts the wager; a bet on an outcome already determined may be void.",live,lines,marketLine,edge,current,projection:Number(p.total),clearedLines};
  }
- const elapsed=Number(p.elapsedMinutes);
- const scoringPace=Number.isFinite(elapsed)&&elapsed>0?current/elapsed:null;
+ const scoringPace=calculateCurrentScoringPace(current,p.elapsedMinutes,live.period,live.clock);
  const neededPace=Number.isFinite(remaining)&&remaining>0?(marketLine-current)/remaining:null;
  const margin=Math.abs(Number(live.home?.score||0)-Number(live.away?.score||0));
  const underGuardrail=getUnderGuardrail({period:live.period,remainingMinutes:remaining,margin});
@@ -662,16 +673,7 @@ function renderLiveGames(data) {
   const metric = (label, value) => '<div class="calc-item"><small>' + label + '</small><strong>' + value + '</strong></div>';
   const current = Number(p.currentTotal ?? (g.home.score + g.away.score));
   const remaining = Number(p.remainingMinutes);
-  const projectedElapsed = Number(p.elapsedMinutes);
-  const clockMatch = String(g.clock || "").match(/^(\\d+):(\\d{1,2})$/);
-  const periodNumber = Number(g.period);
-  const periodLength = periodNumber > 2 ? 5 : 20;
-  const clockMinutes = clockMatch ? Number(clockMatch[1]) + Number(clockMatch[2]) / 60 : null;
-  const clockElapsed = clockMinutes !== null && Number.isFinite(periodNumber) && periodNumber >= 1
-    ? (periodNumber <= 2 ? (periodNumber - 1) * 20 + (20 - clockMinutes) : 40 + (periodNumber - 3) * 5 + (5 - clockMinutes))
-    : null;
-  const elapsed = Number.isFinite(projectedElapsed) && projectedElapsed > 0 ? projectedElapsed : clockElapsed;
-  const scoringPace = Number.isFinite(elapsed) && elapsed > 0 && Number.isFinite(current) ? current / elapsed : null;
+  const scoringPace = calculateCurrentScoringPace(current,p.elapsedMinutes,g.period,g.clock);
   const lines = liveTotalMarket(g);
   const linesLocked = !lines && Number.isFinite(remaining) && remaining <= 3;
   const consensusLine = lines?.reduce((sum,line)=>sum+line.point,0)/(lines?.length||1);
