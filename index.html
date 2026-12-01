@@ -661,8 +661,17 @@ function renderLiveGames(data) {
   const hs = s.home || {}, as = s.away || {}, pos = c.possession || {};
   const metric = (label, value) => '<div class="calc-item"><small>' + label + '</small><strong>' + value + '</strong></div>';
   const current = Number(p.currentTotal ?? (g.home.score + g.away.score));
-  const elapsed = Number(p.elapsedMinutes), remaining = Number(p.remainingMinutes);
-  const scoringPace = Number.isFinite(elapsed) && elapsed>0 ? current/elapsed : null;
+  const remaining = Number(p.remainingMinutes);
+  const projectedElapsed = Number(p.elapsedMinutes);
+  const clockMatch = String(g.clock || "").match(/^(\\d+):(\\d{1,2})$/);
+  const periodNumber = Number(g.period);
+  const periodLength = periodNumber > 2 ? 5 : 20;
+  const clockMinutes = clockMatch ? Number(clockMatch[1]) + Number(clockMatch[2]) / 60 : null;
+  const clockElapsed = clockMinutes !== null && Number.isFinite(periodNumber) && periodNumber >= 1
+    ? (periodNumber <= 2 ? (periodNumber - 1) * 20 + (20 - clockMinutes) : 40 + (periodNumber - 3) * 5 + (5 - clockMinutes))
+    : null;
+  const elapsed = Number.isFinite(projectedElapsed) && projectedElapsed > 0 ? projectedElapsed : clockElapsed;
+  const scoringPace = Number.isFinite(elapsed) && elapsed > 0 && Number.isFinite(current) ? current / elapsed : null;
   const lines = liveTotalMarket(g);
   const linesLocked = !lines && Number.isFinite(remaining) && remaining <= 3;
   const consensusLine = lines?.reduce((sum,line)=>sum+line.point,0)/(lines?.length||1);
