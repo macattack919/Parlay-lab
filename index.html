@@ -636,9 +636,9 @@ function marginNormalCdf(x,mean,sd){
 }
 function renderMarginLab(data){
  const target=$("marginGames");if(!target)return;
- const games=(data?.games||[]).filter(g=>!g.error&&Number(g.period)>=2&&Number(g.projection?.remainingMinutes)<=8&&Number(g.projection?.remainingMinutes)>0);
- $("marginStatus").textContent="Late second-half games · Updated "+new Date(data?.updated||Date.now()).toLocaleTimeString()+" · Showing H2 / OT with 8:00 or less remaining";
- if(!games.length){target.innerHTML='<div class="empty">No games currently meet the late-game window. This tab will populate automatically as games reach the final 8 minutes.</div>';return;}
+ const games=(data?.games||[]).filter(g=>!g.error&&Number(g.period)>=1&&Number.isFinite(Number(g.projection?.remainingMinutes))&&Number(g.projection.remainingMinutes)>0).slice().sort((a,b)=>Number(a.projection.remainingMinutes)-Number(b.projection.remainingMinutes));
+ $("marginStatus").textContent="All live games · Sorted by time remaining (least time first) · Updated "+new Date(data?.updated||Date.now()).toLocaleTimeString();
+ if(!games.length){target.innerHTML='<div class="empty">No live games are currently available. Games will appear here when live score and clock data are available.</div>';return;}
  const bands=[[1,3],[4,6],[7,9],[10,12],[13,15],[16,Infinity]];
  const cards=games.map(g=>{
   const home=Number(g.home?.score||0),away=Number(g.away?.score||0),leaderIsHome=home>=away;
@@ -661,7 +661,7 @@ function renderMarginLab(data){
    '<div class="calc-grid" style="grid-template-columns:repeat(3,1fr)"><div class="calc-item"><small>CURRENT LEAD</small><strong>'+lead+'</strong></div><div class="calc-item"><small>PROJECTED FINAL MARGIN</small><strong>'+(hasProjection?(mean>0?"+":"")+mean.toFixed(1):"—")+'</strong></div><div class="calc-item"><small>CHANCE LEADER WINS</small><strong>'+pct(1-lose)+'</strong></div></div>'+
    '<div class="sub" style="margin:10px 0 6px">ESTIMATED FINAL MARGIN · '+esc(leader?.name||"Leader")+'</div><div class="calc-grid" style="grid-template-columns:repeat(3,1fr)">'+rows+'</div>'+
    '<div class="notice">Most likely band: <strong>'+bestLabel+'</strong> ('+pct(values[bestIndex])+') · '+(hasProjection?'Based on GFI projected team scores.':'GFI team projections unavailable; using current margin as a temporary center.')+' Estimated uncertainty ±'+sd.toFixed(1)+' points.</div></div>';
- }).sort((a,b)=>0);
+ });
  target.innerHTML=cards.join("");
 }
 function renderLiveGames(data) {
