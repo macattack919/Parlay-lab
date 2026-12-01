@@ -409,6 +409,12 @@ function renderOdds(data){
   id:event.id,state:"in",away:{name:event.awayTeam,score:null},home:{name:event.homeTeam,score:null}
  },"propLine"));
 
+ const eligibleEvents=(data.events||[]).filter(event=>event.live===true&&(event.bookmakers||[]).some(book=>["fanduel","draftkings"].includes(String(book.key||"").toLowerCase())&&!book.pregameOnly&&(book.markets||[]).some(market=>market.key==="totals"&&(!market.period||market.period==="full")&&market.lineType!=="alternate"&&(market.outcomes||[]).some(outcome=>Number.isFinite(Number(outcome.point))&&Number.isFinite(Number(outcome.price))))));
+ for(let i=liveEntries.length-1;i>=0;i--){
+  const score=liveEntries[i].score,away=cleanForLive(score.away?.name),home=cleanForLive(score.home?.name);
+  const eligible=eligibleEvents.some(event=>{const ea=cleanForLive(event.awayTeam),eh=cleanForLive(event.homeTeam);return (away===ea||away.includes(ea)||ea.includes(away))&&(home===eh||home.includes(eh)||eh.includes(home));});
+  if(!eligible)liveEntries.splice(i,1);
+ }
  $('quotaSummary').textContent=data.dailyRemaining?data.dailyRemaining+' left today':'Available';
  renderOpportunities(data);
  if(!liveEntries.length){
