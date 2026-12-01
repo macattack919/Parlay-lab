@@ -225,8 +225,10 @@ let games=[];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatHalf(period){const n=Number(period);return n===1?'H1':n===2?'H2':n>2?'OT'+(n-2):'Period '+esc(period??'—')}
 function renderGames(){
- if(!games.length){$('games').innerHTML='<div class="empty">No NCAA games are listed for this date. Check back during the season or refresh.</div>';return}
- const sorted=[...games].sort((a,b)=>{
+ const oddsReady=Array.isArray(window.latestOddsData?.events);
+ const eligibleGames=oddsReady?games.filter(game=>gameHasSupportedBookTotal(game)):games;
+ if(!eligibleGames.length){$('games').innerHTML='<div class="empty">'+(oddsReady?'No games on the current slate have a full-game total available at FanDuel or DraftKings. Games without supported markets are hidden.':'No NCAA games are listed for this date. Check back during the season or refresh.')+'</div>';return}
+ const sorted=[...eligibleGames].sort((a,b)=>{
   const at=Date.parse(a.date||"")||Number.MAX_SAFE_INTEGER;
   const bt=Date.parse(b.date||"")||Number.MAX_SAFE_INTEGER;
   return at-bt;
@@ -948,6 +950,7 @@ async function loadOdds(){
   const feedReceivedAt=Date.now();
   captureFeedMonitor(data,feedReceivedAt-feedRequestStarted,feedReceivedAt);
   renderOdds(data);
+  renderGames();
   if(window.latestLiveData){renderLiveGames(window.latestLiveData);renderMarginLab(window.latestLiveData);}
   captureOddsMovementSnapshots(data);
   captureAlternateTotalClosures(data);
