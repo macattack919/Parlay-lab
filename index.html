@@ -948,6 +948,7 @@ async function loadOdds(){
   const feedReceivedAt=Date.now();
   captureFeedMonitor(data,feedReceivedAt-feedRequestStarted,feedReceivedAt);
   renderOdds(data);
+  if(window.latestLiveData){renderLiveGames(window.latestLiveData);renderMarginLab(window.latestLiveData);}
   captureOddsMovementSnapshots(data);
   captureAlternateTotalClosures(data);
   const quota=data.dailyRemaining?(" · "+data.dailyRemaining+" API requests remaining today"):"";
