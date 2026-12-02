@@ -208,6 +208,12 @@ function bindWatchControls(listId){
  });
 }
 
+function shortTeamName(value){
+ const name=String(value||"").trim();
+ const suffixes=["Fighting Irish","Demon Deacons","Red Raiders","Golden Eagles","Blue Devils","Tar Heels","Sun Devils","Gamecocks","Crimson Tide","Razorbacks","Nittany Lions","Yellow Jackets","Hokies","Wolfpack","Seminoles","Hurricanes","Boilermakers","Hoosiers","Terrapins","Cavaliers","Mountaineers","Jayhawks","Cyclones","Cowboys","Longhorns","Aggies","Mustangs","Wildcats","Bulldogs","Tigers","Eagles","Bears","Hawks","Lions","Bison","Rebels","Volunteers","Spartans","Bruins","Cardinals","Cougars","Rams","Gators","Badgers","Panthers","Falcons","Raiders","Knights","Pirates","Ducks","Beavers","Buffaloes","Utes","Aztecs","Lobos","Broncos","Bulls","Owls","Jaguars","Flames","Trojans","Wolverines","Buckeyes","Fighting Illini","Hoosiers"];
+ const escaped=suffixes.sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function quickJumpId")).join("|");
+ return name.replace(new RegExp("\\\\s+(?:"+escaped+")$","i"),"").trim()||name;
+}
 function quickJumpId(prefix,key){return prefix+"-game-"+String(key||"game").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function renderQuickJump(prefix,items){
  const list=$(prefix+"QuickJumpList"),count=$(prefix+"QuickJumpCount");if(!list||!count)return;
@@ -500,7 +506,7 @@ function renderOdds(data){
      '<div class="total-focus-note">'+(hasValidProjection&&signal.lines?.length?'Model vs market: '+(signal.edge>0?'+':'')+signal.edge.toFixed(1)+' pts · Scoring pace '+(signal.scoringPace==null?'—':Number(signal.scoringPace).toFixed(2)+' pts/min')+' · Needed '+(signal.neededPace==null?'—':Number(signal.neededPace).toFixed(2)+' pts/min'):!hasValidProjection?'GFI is waiting for a valid projection. Current score and live market lines are still shown.':'Waiting for FanDuel / DraftKings live full-game total.')+'</div>'+renderAlternatePace(oddsCurrentTotal,Number(live.projection?.remainingMinutes),oddsCurrentPace,watchKey)+'</div>'
    : '<div class="notice">WAITING · Live GFI game data is not available yet.</div>';
   const marketRows=rows.length?rows.map(row=>'<div class="result-row"><span><strong>'+esc(row.book)+'</strong><br><span class="muted">'+esc(row.label)+' · '+(row.point??'—')+'</span></span><span style="text-align:right"><strong>O '+fmtOdds(row.over?.price)+'</strong><br><strong>U '+fmtOdds(row.under?.price)+'</strong></span></div>').join(''):'<div class="notice">WAITING · No live DraftKings or FanDuel totals are available for this game. Pregame markets are hidden.</div>';
-  const jumpId=quickJumpId("odds",watchKey),jumpLabel=(event.awayTeam||"Away")+" at "+(event.homeTeam||"Home");
+  const jumpId=quickJumpId("odds",watchKey),jumpLabel=shortTeamName(event.awayTeam||"Away")+" at "+shortTeamName(event.homeTeam||"Home");
   const html='<div id="'+jumpId+'" class="game-card quick-jump-target"><div class="game-top"><strong>'+esc(event.awayTeam)+' at '+esc(event.homeTeam)+'</strong><span class="status">LIVE'+(providerOnly?' · SCORE FEED PENDING':'')+'</span></div>'+liveMetricsBlock+marketRows+'</div>';
   return {watchKey,jumpId,jumpLabel,jumpScore:(score.away?.score??"—")+"–"+(score.home?.score??"—"),jumpClock:live?formatHalf(live.period)+" "+live.clock:"LIVE",signal:signal.key,hasMarket:rows.length>0,remainingMinutes:Number.isFinite(Number(live?.projection?.remainingMinutes))?Number(live.projection.remainingMinutes):Infinity,html};
  });
@@ -771,7 +777,7 @@ function renderMarginLab(data){
  const bands=[[1,3],[4,6],[7,9],[10,12],[13,15],[16,Infinity]];
  const cards=games.map(g=>{
   const jumpId=quickJumpId("margin",g.id||gameWatchKey(g.away?.name,g.home?.name));
-  const jumpLabel=(g.away?.name||"Away")+" at "+(g.home?.name||"Home");
+  const jumpLabel=shortTeamName(g.away?.name||"Away")+" at "+shortTeamName(g.home?.name||"Home");
   const home=Number(g.home?.score||0),away=Number(g.away?.score||0),leaderIsHome=home>=away;
   const leader=leaderIsHome?g.home:g.away,trailer=leaderIsHome?g.away:g.home,lead=Math.abs(home-away);
   const p=g.projection||{},remaining=Number(p.remainingMinutes);
