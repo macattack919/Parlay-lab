@@ -26,7 +26,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
 .watch-game.active{background:#173d55;border-color:#58c8ed;color:#75e3ff}
 .watched-game{border-color:#58c8ed;box-shadow:0 0 0 1px #58c8ed44}
 .slate-time{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;border:1px solid #31516d;border-radius:9px;background:#091a2b;font-variant-numeric:tabular-nums}.slate-time strong{font-size:13px;color:#eaf6ff}.slate-time span{font-size:13px;font-weight:900;color:#7dd3fc;white-space:nowrap}.slate-time small{font-size:10px;color:var(--muted);text-align:right}@media(max-width:440px){.slate-time{align-items:flex-start;flex-direction:column;gap:3px}.slate-time small{text-align:left}}
-</style>
+.quick-jump{position:sticky;top:var(--sticky-header-height,0px);z-index:8;background:#0b1b2c;border:1px solid #31516d;border-radius:11px;padding:9px 10px;margin:10px 0 12px;box-shadow:0 7px 18px #0005}.quick-jump-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;color:#9bdcff;font-size:10px;font-weight:950;letter-spacing:1.2px}.quick-jump-list{display:flex;flex-wrap:wrap;gap:6px;max-height:min(34vh,270px);overflow-y:auto;overscroll-behavior:contain}.quick-jump-item{display:flex;align-items:center;gap:7px;max-width:100%;border:1px solid #35516b;background:#10263b;color:#e6f3fc;border-radius:8px;padding:7px 9px;font:750 10px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}.quick-jump-item strong{color:#7dd3fc;white-space:nowrap}.quick-jump-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick-jump-empty{color:var(--muted);font-size:10px;padding:5px}.quick-jump-target{scroll-margin-top:calc(var(--sticky-header-height,0px) + 14px)}.quick-jump-highlight{animation:quickJumpPulse 1.6s ease-out}@keyframes quickJumpPulse{0%,35%{border-color:#67d5ff;box-shadow:0 0 0 3px #38bdf855,0 0 24px #38bdf855}100%{border-color:var(--line);box-shadow:none}}</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -92,7 +92,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
     <button class="signal-filter" type="button" data-filter="RED">UNDER <strong id="countRed">0</strong></button>
    </div>
    <div class="notice">OVER = model lean over · UNDER = model lean under · WATCH = no clear edge or no matched live line.</div>
-   <div class="games" id="liveGamesList" style="margin-top:12px"><div class="empty">Loading live game intelligence…</div></div>
+   <div class="quick-jump" id="liveQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><span id="liveQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="liveQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="liveGamesList" style="margin-top:12px"><div class="empty">Loading live game intelligence…</div></div>
    <section class="panel" id="signalLab" style="margin-top:14px">
     <div class="panel-head"><div><div class="section-kicker">TTLU PERFORMANCE REPLICATION</div><h2>Live Signal Monitor</h2></div><button class="boost" id="enableSignalAlerts" type="button">Enable alerts</button></div>
     <div class="sub" id="signalAlertStatus">Signals are evaluated against the latest FanDuel / DraftKings full-game total. Browser alerts work while Parlay Lab is open.</div>
@@ -113,7 +113,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="panel-head"><div><div class="section-kicker">LATE-GAME WINNING MARGIN MODEL</div><h2>Winning Margin Intelligence</h2></div><button class="boost" type="button" onclick="loadLive()">↻ Refresh</button></div>
    <div class="sub" id="marginStatus">Monitoring second-half games with 8 minutes or less remaining. No sportsbook odds feed required.</div>
    <div class="notice">Estimates are model-based, not calibrated betting probabilities yet. The model uses GFI team projections and a time-sensitive margin-uncertainty estimate. Compare the predicted range with the sportsbook's winning-margin bands before placing a bet.</div>
-   <div class="games" id="marginGames" style="margin-top:12px"><div class="empty">Waiting for live second-half games…</div></div>
+   <div class="quick-jump" id="marginQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><span id="marginQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="marginQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="marginGames" style="margin-top:12px"><div class="empty">Waiting for live second-half games…</div></div>
   </section>
  </section>
  <section class="page" id="page-odds">
@@ -127,7 +127,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
     <button class="signal-filter" type="button" data-filter="YELLOW">WATCH <strong id="oddsCountYellow">0</strong></button>
     <button class="signal-filter" type="button" data-filter="RED">UNDER <strong id="oddsCountRed">0</strong></button>
    </div>
-   <div class="games" id="oddsGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
+   <div class="quick-jump" id="oddsQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><span id="oddsQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="oddsQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="oddsGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
   </section>
  </section>
  <section class="page" id="page-threeleg">
@@ -208,6 +208,22 @@ function bindWatchControls(listId){
  });
 }
 
+function quickJumpId(prefix,key){return prefix+"-game-"+String(key||"game").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function renderQuickJump(prefix,items){
+ const list=$(prefix+"QuickJumpList"),count=$(prefix+"QuickJumpCount");if(!list||!count)return;
+ count.textContent=items.length+" GAME"+(items.length===1?"":"S");
+ list.innerHTML=items.length?items.map(item=>'<button class="quick-jump-item" type="button" data-quick-target="'+esc(item.id)+'"><span>'+esc(item.label)+'</span><strong>'+esc(item.score||"")+'</strong><span>'+esc(item.clock||"")+'</span></button>').join(""):'<div class="quick-jump-empty">No live games to jump to.</div>';
+}
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-quick-target]");if(!button)return;
+ const target=document.getElementById(button.dataset.quickTarget);if(!target)return;
+ target.scrollIntoView({behavior:"smooth",block:"start"});
+ target.classList.remove("quick-jump-highlight");void target.offsetWidth;target.classList.add("quick-jump-highlight");
+});
+function updateStickyHeaderHeight(){const header=document.querySelector("header");if(header)document.documentElement.style.setProperty("--sticky-header-height",Math.ceil(header.getBoundingClientRect().height)+"px")}
+updateStickyHeaderHeight();
+if("ResizeObserver" in window){const header=document.querySelector("header");if(header)new ResizeObserver(updateStickyHeaderHeight).observe(header)}
+window.addEventListener("resize",updateStickyHeaderHeight);
 function showPage(view){
  const target=document.getElementById('page-'+view);
  if(!target)return;
@@ -344,6 +360,7 @@ document.querySelectorAll("#oddsSignalFilters [data-filter]").forEach(button=>bu
 function renderFilteredOdds(){
  const shown=oddsSignalCards.filter(card=>oddsSignalFilter==="ALL"||card.signal===oddsSignalFilter).slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
  $("oddsGamesList").innerHTML=shown.length?shown.map(card=>card.html).join(""):'<div class="empty">No games in this signal category right now.</div>';
+ renderQuickJump("odds",shown.map(card=>({id:card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock})));
 }
 
 const alternatePaceTargets={};
@@ -483,8 +500,9 @@ function renderOdds(data){
      '<div class="total-focus-note">'+(hasValidProjection&&signal.lines?.length?'Model vs market: '+(signal.edge>0?'+':'')+signal.edge.toFixed(1)+' pts · Scoring pace '+(signal.scoringPace==null?'—':Number(signal.scoringPace).toFixed(2)+' pts/min')+' · Needed '+(signal.neededPace==null?'—':Number(signal.neededPace).toFixed(2)+' pts/min'):!hasValidProjection?'GFI is waiting for a valid projection. Current score and live market lines are still shown.':'Waiting for FanDuel / DraftKings live full-game total.')+'</div>'+renderAlternatePace(oddsCurrentTotal,Number(live.projection?.remainingMinutes),oddsCurrentPace,watchKey)+'</div>'
    : '<div class="notice">WAITING · Live GFI game data is not available yet.</div>';
   const marketRows=rows.length?rows.map(row=>'<div class="result-row"><span><strong>'+esc(row.book)+'</strong><br><span class="muted">'+esc(row.label)+' · '+(row.point??'—')+'</span></span><span style="text-align:right"><strong>O '+fmtOdds(row.over?.price)+'</strong><br><strong>U '+fmtOdds(row.under?.price)+'</strong></span></div>').join(''):'<div class="notice">WAITING · No live DraftKings or FanDuel totals are available for this game. Pregame markets are hidden.</div>';
-  const html='<div class="game-card"><div class="game-top"><strong>'+esc(event.awayTeam)+' at '+esc(event.homeTeam)+'</strong><span class="status">LIVE'+(providerOnly?' · SCORE FEED PENDING':'')+'</span></div>'+liveMetricsBlock+marketRows+'</div>';
-  return {watchKey,signal:signal.key,hasMarket:rows.length>0,remainingMinutes:Number.isFinite(Number(live?.projection?.remainingMinutes))?Number(live.projection.remainingMinutes):Infinity,html};
+  const jumpId=quickJumpId("odds",watchKey),jumpLabel=(event.awayTeam||"Away")+" at "+(event.homeTeam||"Home");
+  const html='<div id="'+jumpId+'" class="game-card quick-jump-target"><div class="game-top"><strong>'+esc(event.awayTeam)+' at '+esc(event.homeTeam)+'</strong><span class="status">LIVE'+(providerOnly?' · SCORE FEED PENDING':'')+'</span></div>'+liveMetricsBlock+marketRows+'</div>';
+  return {watchKey,jumpId,jumpLabel,jumpScore:(score.away?.score??"—")+"–"+(score.home?.score??"—"),jumpClock:live?formatHalf(live.period)+" "+live.clock:"LIVE",signal:signal.key,hasMarket:rows.length>0,remainingMinutes:Number.isFinite(Number(live?.projection?.remainingMinutes))?Number(live.projection.remainingMinutes):Infinity,html};
  });
 
 
@@ -737,6 +755,7 @@ function renderFilteredLiveGames(){
  const list=$("liveGamesList");
  const shown=liveSignalCards.filter(card=>isWatched(card.watchKey)||liveSignalFilter==="ALL"||card.signal===liveSignalFilter).slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
  list.innerHTML=shown.length?shown.map(card=>card.html).join(""):'<div class="empty">No games in this signal category right now.</div>';
+ renderQuickJump("live",shown.map(card=>({id:card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock})));
 }
 function marginNormalCdf(x,mean,sd){
  const z=(x-mean)/(sd*Math.SQRT2),t=1/(1+0.3275911*Math.abs(z));
@@ -751,6 +770,8 @@ function renderMarginLab(data){
  if(!games.length){target.innerHTML='<div class="empty">No live games are currently available. Games will appear here when live score and clock data are available.</div>';return;}
  const bands=[[1,3],[4,6],[7,9],[10,12],[13,15],[16,Infinity]];
  const cards=games.map(g=>{
+  const jumpId=quickJumpId("margin",g.id||gameWatchKey(g.away?.name,g.home?.name));
+  const jumpLabel=(g.away?.name||"Away")+" at "+(g.home?.name||"Home");
   const home=Number(g.home?.score||0),away=Number(g.away?.score||0),leaderIsHome=home>=away;
   const leader=leaderIsHome?g.home:g.away,trailer=leaderIsHome?g.away:g.home,lead=Math.abs(home-away);
   const p=g.projection||{},remaining=Number(p.remainingMinutes);
@@ -766,13 +787,14 @@ function renderMarginLab(data){
   const best=bands[bestIndex],bestLabel=best[1]===Infinity?best[0]+"+":best[0]+"–"+best[1];
   const pct=v=>(v*100).toFixed(1)+"%";
   const rows=bands.map(([lo,hi],i)=>'<div class="calc-item"><small>'+lo+(hi===Infinity?'+':'–'+hi)+' POINTS</small><strong>'+pct(values[i])+'</strong></div>').join("");
-  return '<div class="game-card"><div class="game-top"><strong>'+esc(g.matchup||((g.away?.name||"Away")+" at "+(g.home?.name||"Home")))+'</strong><span class="status">'+formatHalf(g.period)+' · '+esc(g.clock)+'</span></div>'+
+  return {id:jumpId,label:jumpLabel,score:away+"–"+home,clock:formatHalf(g.period)+" "+g.clock,html:'<div id="'+jumpId+'" class="game-card quick-jump-target"><div class="game-top"><strong>'+esc(g.matchup||jumpLabel)+'</strong><span class="status">'+formatHalf(g.period)+' · '+esc(g.clock)+'</span></div>'+
    '<div class="teams"><div class="team">'+esc(leader?.name||"Current leader")+' <span class="sub">LEADING</span></div><div class="score">'+(leaderIsHome?home:away)+'</div><div class="team">'+esc(trailer?.name||"Opponent")+'</div><div class="score">'+(leaderIsHome?away:home)+'</div></div>'+
    '<div class="calc-grid" style="grid-template-columns:repeat(3,1fr)"><div class="calc-item"><small>CURRENT LEAD</small><strong>'+lead+'</strong></div><div class="calc-item"><small>PROJECTED FINAL MARGIN</small><strong>'+(hasProjection?(mean>0?"+":"")+mean.toFixed(1):"—")+'</strong></div><div class="calc-item"><small>CHANCE LEADER WINS</small><strong>'+pct(1-lose)+'</strong></div></div>'+
    '<div class="sub" style="margin:10px 0 6px">ESTIMATED FINAL MARGIN · '+esc(leader?.name||"Leader")+'</div><div class="calc-grid" style="grid-template-columns:repeat(3,1fr)">'+rows+'</div>'+
-   '<div class="notice">Most likely band: <strong>'+bestLabel+'</strong> ('+pct(values[bestIndex])+') · '+(hasProjection?'Based on GFI projected team scores.':'GFI team projections unavailable; using current margin as a temporary center.')+' Estimated uncertainty ±'+sd.toFixed(1)+' points.</div></div>';
+   '<div class="notice">Most likely band: <strong>'+bestLabel+'</strong> ('+pct(values[bestIndex])+') · '+(hasProjection?'Based on GFI projected team scores.':'GFI team projections unavailable; using current margin as a temporary center.')+' Estimated uncertainty ±'+sd.toFixed(1)+' points.</div></div>'};
  });
- target.innerHTML=cards.join("");
+ target.innerHTML=cards.map(card=>card.html).join("");
+ renderQuickJump("margin",cards);
 }
 function renderLiveGames(data) {
  const list = $('liveGamesList'), allGames = data.games || [];
@@ -811,7 +833,8 @@ function renderLiveGames(data) {
   const signalBlock = '<div style="margin:10px 0;padding:12px;border-radius:9px;border:1px solid '+signalColor+'66;background:'+signalColor+'18"><div style="font-weight:900;color:'+signalColor+';font-size:15px;letter-spacing:.7px">'+signalLabel+'</div><div class="sub" style="margin-top:4px;color:var(--text)">'+(totalCleared?'Current combined score ('+current+') is above the displayed full-game total at '+clearedBookText+'. This may be a stale feed or market discrepancy—not a guaranteed win. Verify the exact full-game market, refresh the line, and confirm the wager is accepted. A sportsbook may void a bet if the outcome was already determined.':linesLocked?'No FanDuel/DraftKings live total is currently available with 3 minutes or less remaining. The market may be closed.':suppressedUnder?underGuardrail.reason:edge===null?'Waiting for a matched live sportsbook total and a usable model projection.':signal==='OVER'?'Model projection is at least 5 points above the FanDuel/DraftKings line.':signal==='UNDER'?'Model projection is at least 5 points below the FanDuel/DraftKings line.':'Model is within 5 points of the live line; wait for a clearer edge.')+'</div></div>';
   const quality = [q.boxScoreAvailable ? 'Box score ✓' : 'Box score pending', q.playByPlayAvailable ? 'Play-by-play ✓' : 'Play-by-play pending', q.situationAvailable ? 'Fouls/timeouts ✓' : 'Fouls/timeouts unavailable'].join(' · ');
   const watchKey=gameWatchKey(g.away?.name,g.home?.name);
-  const html = '<div class="game-card '+(isWatched(watchKey)?'watched-game':'')+'"><div class="game-top"><strong>' + esc(g.matchup) + '</strong><span>'+watchControl(watchKey)+' <span class="status">' + esc(g.status) + '</span></span></div>' +
+  const jumpId=quickJumpId("live",watchKey),jumpLabel=(g.away?.name||"Away")+" at "+(g.home?.name||"Home");
+  const html = '<div id="'+jumpId+'" class="game-card quick-jump-target '+(isWatched(watchKey)?'watched-game':'')+'"><div class="game-top"><strong>' + esc(g.matchup) + '</strong><span>'+watchControl(watchKey)+' <span class="status">' + esc(g.status) + '</span></span></div>' +
    '<div class="teams"><div class="team">' + esc(g.away.name) + '</div><div class="score">' + g.away.score + '</div><div class="team">' + esc(g.home.name) + '</div><div class="score">' + g.home.score + '</div></div>' +
    '<div class="sub" style="margin-top:8px">' + formatHalf(g.period) + ' · ' + esc(g.clock) + ' · ' + esc(p.sample || 'Projection pending') + '</div>' +
    '<div class="calc-grid">' + metric('PROJECTED FINAL', p.total ?? '—') + metric('REMAINING POSSESSIONS', p.projectedRemainingPossessions ?? '—') + metric('POSSESSIONS / MIN', p.possessionsPerMinute ?? '—') + metric('AWAY PPP', p.awayPPP ?? '—') + metric('HOME PPP', p.homePPP ?? '—') + metric('AWAY PROJECTED', p.awayProjectedPoints ?? '—') + metric('HOME PROJECTED', p.homeProjectedPoints ?? '—') + metric('CURRENT TOTAL', current) + '</div>' +
@@ -822,7 +845,7 @@ function renderLiveGames(data) {
    '<div class="result-row"><span class="muted">Home team fouls · bonus · timeouts left</span><strong>' + (hs.foulsReported ? esc(hs.teamFouls) : 'Unavailable') + ' · ' + esc(hs.bonusDisplay || 'Unavailable') + ' · ' + (hs.timeoutsReported ? esc(hs.timeouts.remaining) : 'Unavailable') + '</strong></div>' +
    (late.qualified ? '<div class="notice">' + esc(late.label) + ': ' + esc(late.reason) + '</div>' : '') +
    '<div class="sub" style="margin-top:8px">' + esc(quality) + '</div>' + (p.note ? '<div class="sub" style="margin-top:5px">' + esc(p.note) + '</div>' : '') + '</div>';
-  return {watchKey,signal:signal==='OVER'?'GREEN':signal==='UNDER'?'RED':'YELLOW',remainingMinutes:Number.isFinite(remaining)?remaining:Infinity,html};
+  return {watchKey,jumpId,jumpLabel,jumpScore:Number(g.away?.score||0)+"–"+Number(g.home?.score||0),jumpClock:formatHalf(g.period)+" "+g.clock,signal:signal==='OVER'?'GREEN':signal==='UNDER'?'RED':'YELLOW',remainingMinutes:Number.isFinite(remaining)?remaining:Infinity,html};
  });
  liveSignalCards=rendered;
  bindWatchControls("liveGamesList");
