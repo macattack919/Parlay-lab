@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<meta name="description" content="Parlay Lab — Stop Guessing, Start Stacking. Data-driven NCAA basketball parlay analysis.">
-<title>Parlay Lab | Stop Guessing, Start Stacking.</title>
+<meta name="description" content="Over/Under Lab — live NCAA basketball totals analysis, signals, and sportsbook market research.">
+<title>Over/Under Lab | Live Basketball Totals Intelligence</title>
 <style>
 :root{--bg:#07111f;--panel:#0e1d30;--panel2:#142840;--line:#263e58;--text:#eef7ff;--muted:#8fa8bf;--blue:#38bdf8;--cyan:#67e8f9;--green:#4ade80;--amber:#fbbf24;--red:#fb7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#153b5c 0,#07111f 55%);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -32,7 +32,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
 <header><div class="wrap">
  <div class="top">
   <div class="brand">
-   <svg viewBox="0 0 64 72" fill="none" aria-label="Parlay Lab smoking beaker icon">
+   <svg viewBox="0 0 64 72" fill="none" aria-label="Over/Under Lab smoking beaker icon">
     <path d="M23 8h18M27 8v19L12 57c-3 6 1 10 7 10h26c6 0 10-4 7-10L37 27V8" stroke="#67e8f9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M17 51h30l5 9c1 3-1 5-5 5H18c-4 0-6-2-4-5l3-9Z" fill="#0ea5e9" fill-opacity=".25"/>
     <path d="M32 50V39m0 0-10-7m10 7 10-7m-10 0V23" stroke="#7dd3fc" stroke-width="2"/>
@@ -40,15 +40,14 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
     <path d="M30 5c-5-5 4-6 1-10m7 10c-4-5 5-7 2-11" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
     <circle cx="22" cy="46" r="1.5" fill="#a5f3fc"/><circle cx="42" cy="46" r="1.5" fill="#a5f3fc"/>
    </svg>
-   <div><div class="brand-name">PARLAY <span>LAB</span></div><div class="tagline">STOP GUESSING, START STACKING.</div></div>
+   <div><div class="brand-name">OVER/UNDER <span>LAB</span></div><div class="tagline">STOP GUESSING, START STACKING.</div></div>
   </div>
   <div class="live-pill">NCAA MEN'S</div>
  </div>
  <nav>
   <button class="nav" data-view="live">Live Game</button>
   <button class="nav" data-view="margin">Margin Lab</button>
-  <button class="nav" data-view="odds">Odds Board</button>
-  <button class="nav" data-view="threeleg">Three-Leg</button>
+  <button class="nav" data-view="odds">Over/Under Board</button>
   <button class="nav" data-view="research">Market Research</button>
   <button class="nav" data-view="slate">Today's Slate</button>
   <button class="nav" data-view="results">Results Lab</button>
@@ -62,12 +61,12 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
   <div class="layout">
    <div>
     <section class="panel">
-     <div class="panel-head"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Parlay Lab Overview</h2></div><span class="status">LIVE DATA</span></div>
-     <p class="sub">The manual calculator has been retired. Parlay Lab now builds its research from the live sportsbook feed.</p>
-     <div class="result-row"><span class="muted">Strategy</span><strong>2 team-total unders + 1 game over</strong></div>
-     <div class="result-row"><span class="muted">Individual leg range</span><strong>-400 to -600</strong></div>
-     <div class="result-row"><span class="muted">Three-leg structure</span><strong>2 team-total UNDERS + 1 game OVER</strong></div>
-     <div class="result-row"><span class="muted">Payout calculation</span><strong>Actual combined odds · no boost</strong></div>
+     <div class="panel-head"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Over/Under Lab Overview</h2></div><span class="status">LIVE DATA</span></div>
+     <p class="sub">Live NCAA basketball totals analysis, combining game flow, scoring projections, and FanDuel / DraftKings markets.</p>
+     <div class="result-row"><span class="muted">Primary focus</span><strong>Full-game and team totals</strong></div>
+     <div class="result-row"><span class="muted">Analysis</span><strong>Live OVER and UNDER opportunities</strong></div>
+     <div class="result-row"><span class="muted">Game coverage</span><strong>FanDuel / DraftKings markets</strong></div>
+     <div class="result-row"><span class="muted">Research</span><strong>Scoring pace · projections · line movement</strong></div>
     </section>
    </div>
    <aside>
@@ -130,12 +129,6 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="quick-jump" id="oddsQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="odds" aria-expanded="true">Minimize</button><span id="oddsQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="oddsQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="oddsGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
   </section>
  </section>
- <section class="page" id="page-threeleg">
-  <section class="panel"><div class="panel-head"><div><div class="section-kicker">PARLAY CONSTRUCTION</div><h2>Three-Leg Builder</h2></div></div>
-   <div class="sub">Current strategy scanner: two team-total UNDERS and one full-game OVER, from three different games at the same sportsbook. Shows actual combined odds without a boost.</div>
-   <div class="games" id="threeLegOpportunityList" style="margin-top:12px"><div class="empty">Scanning available three-leg combinations…</div></div>
-  </section>
- </section>
  <section class="page" id="page-research">
   <section class="panel" style="background:#091727">
    <div class="panel-head"><div><div class="section-kicker">MARKET BEHAVIOR RESEARCH</div><h2>Late-Game Line Movement Log</h2></div><button class="boost" id="exportOddsMovement" type="button">Export CSV</button></div>
@@ -178,7 +171,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="empty">Once opportunities and settled results are recorded, this area will track hit rate, profit/loss, ROI, and performance by leg type.</div>
   </section>
  </section>
- <div class="foot">PARLAY LAB · STOP GUESSING, START STACKING · DATA BEFORE PICKS</div>
+ <div class="foot">OVER/UNDER LAB · READ THE GAME, TRACK THE TOTAL · DATA BEFORE PICKS</div>
 </main>
 <button class="floating-refresh" id="floatingRefresh" type="button" aria-label="Refresh current board" hidden><span class="refresh-symbol">↻</span> <span id="floatingRefreshLabel">Refresh live games</span></button>
 <script type="module">
@@ -490,7 +483,7 @@ function renderOdds(data){
   });
   const signal=oddsBoardSignal(event,{...score,state:"in"});
   const live=matchedLive||signal.live;
-  // Keep the Odds Board classification identical to the Live tab's already-evaluated game card.
+  // Keep the Over/Under Board classification identical to the Live tab's already-evaluated game card.
   const liveSignalCard=liveSignalCards.find(card=>card.watchKey===gameWatchKey(live?.away?.name||score.away?.name,live?.home?.name||score.home?.name));
   if(liveSignalCard){
    signal.key=liveSignalCard.signal;
@@ -918,7 +911,7 @@ function renderSignalHistory(){
 function notifySignal(item){
  if(!window.Notification || Notification.permission!=="granted")return;
  try{
-  const title="PARLAY LAB · "+item.label;
+  const title="OVER/UNDER LAB · "+item.label;
   const options={body:item.matchup+" · "+item.pick+" · Live total "+item.line+" · "+(item.books||"")+" · "+item.clock,tag:item.gameId+"-"+item.id,renotify:false};
   if(signalSwRegistration) signalSwRegistration.showNotification(title,options);
   else new Notification(title,options);
