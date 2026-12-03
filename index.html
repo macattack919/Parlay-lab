@@ -47,7 +47,8 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
  <nav>
   <button class="nav" data-view="live">Live Game</button>
   <button class="nav" data-view="margin">Margin Lab</button>
-  <button class="nav" data-view="odds">Over/Under Board</button>
+  <button class="nav" data-view="over">OVER Board</button>
+  <button class="nav" data-view="under">UNDER Board</button>
   <button class="nav" data-view="research">Market Research</button>
   <button class="nav" data-view="slate">Today's Slate</button>
   <button class="nav" data-view="results">Results Lab</button>
@@ -115,18 +116,30 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="quick-jump" id="marginQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="margin" aria-expanded="true">Minimize</button><span id="marginQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="marginQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="marginGames" style="margin-top:12px"><div class="empty">Waiting for live second-half games…</div></div>
   </section>
  </section>
- <section class="page" id="page-odds">
+ <section class="page" id="page-under">
   <section class="panel" id="oddsBoard">
-   <div class="panel-head"><div><div class="section-kicker">PROPLINE · LIVE ODDS</div><h2>Team Totals & Game Totals</h2></div><button class="boost" id="refreshOddsBoard" type="button">↻ Refresh lines</button></div>
+   <div class="panel-head"><div><div class="section-kicker">UNDER OPPORTUNITIES · PROPLINE LIVE ODDS</div><h2>UNDER Board</h2></div><button class="boost" id="refreshOddsBoard" type="button">↻ Refresh lines</button></div>
    <div class="sub" id="oddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
    <div class="sub" id="oddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
-   <div class="signal-filters" id="oddsSignalFilters" aria-label="Filter odds board by signal">
-    <button class="signal-filter active" type="button" data-filter="ALL">ALL <strong id="oddsCountAll">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="GREEN">OVER <strong id="oddsCountGreen">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="YELLOW">WATCH <strong id="oddsCountYellow">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="RED">UNDER <strong id="oddsCountRed">0</strong></button>
+   <div class="signal-filters" aria-label="OVER and UNDER status summary">
+    <button class="signal-filter" type="button" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
+    <button class="signal-filter active" type="button" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
+    <span class="signal-filter" style="cursor:default">WATCH <strong id="oddsCountYellow">0</strong></span>
    </div>
-   <div class="quick-jump" id="oddsQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="odds" aria-expanded="true">Minimize</button><span id="oddsQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="oddsQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="oddsGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
+   <div class="quick-jump" id="underQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="under" aria-expanded="true">Minimize</button><span id="underQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="underQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="underGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
+  </section>
+ </section>
+ <section class="page" id="page-over">
+  <section class="panel" id="oddsBoard">
+   <div class="panel-head"><div><div class="section-kicker">OVER OPPORTUNITIES · PROPLINE LIVE ODDS</div><h2>OVER Board</h2></div><button class="boost" id="refreshOverBoard" type="button">↻ Refresh lines</button></div>
+   <div class="sub" id="overOddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
+   <div class="sub" id="overOddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
+   <div class="signal-filters" aria-label="OVER and UNDER status summary">
+    <button class="signal-filter" type="button" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
+    <button class="signal-filter active" type="button" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
+    <span class="signal-filter" style="cursor:default">WATCH <strong id="oddsCountYellow">0</strong></span>
+   </div>
+   <div class="quick-jump" id="overQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="over" aria-expanded="true">Minimize</button><span id="overQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="overQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="overGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
   </section>
  </section>
  <section class="page" id="page-research">
@@ -197,7 +210,7 @@ function bindWatchControls(listId){
   watchedGames=isWatched(key)?watchedGames.filter(item=>item!==key):[...watchedGames,key];
   try{localStorage.setItem(WATCHED_GAMES_KEY,JSON.stringify(watchedGames));}catch{}
   if(listId==="liveGamesList"&&window.latestLiveData)renderLiveGames(window.latestLiveData);
-  if(listId==="oddsGamesList"&&window.latestOddsData)renderOdds(window.latestOddsData);
+  if((listId==="overGamesList"||listId==="underGamesList")&&window.latestOddsData)renderOdds(window.latestOddsData);
  });
 }
 
@@ -240,6 +253,7 @@ function showPage(view){
 document.querySelectorAll('nav .nav[data-view]').forEach(button=>{
  button.addEventListener('click',()=>showPage(button.dataset.view));
 });
+document.querySelectorAll("[data-go-view]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.goView)));
 
 let games=[];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -354,17 +368,17 @@ function oddsBoardSignal(event, score){
  if(edge<=-5) return {key:"RED",label:"UNDER",color:"#e9a0a8",reason:"GFI projection is "+Math.abs(edge).toFixed(1)+" points below the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
  return {key:"YELLOW",label:"WATCH",color:"#f4d58d",reason:"GFI projection is within 5 points of the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
 }
-let oddsSignalFilter="ALL";
 let oddsSignalCards=[];
-document.querySelectorAll("#oddsSignalFilters [data-filter]").forEach(button=>button.addEventListener("click",()=>{
- oddsSignalFilter=button.dataset.filter;
- document.querySelectorAll("#oddsSignalFilters [data-filter]").forEach(item=>item.classList.toggle("active",item===button));
- renderFilteredOdds();
-}));
 function renderFilteredOdds(){
- const shown=oddsSignalCards.filter(card=>oddsSignalFilter==="ALL"||card.signal===oddsSignalFilter).slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
- $("oddsGamesList").innerHTML=shown.length?shown.map(card=>card.html).join(""):'<div class="empty">No games in this signal category right now.</div>';
- renderQuickJump("odds",shown.map(card=>({id:card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock})));
+ const sortCards=cards=>cards.slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
+ const overs=sortCards(oddsSignalCards.filter(card=>card.signal==="GREEN"));
+ const unders=sortCards(oddsSignalCards.filter(card=>card.signal==="RED"));
+ const watch=oddsSignalCards.filter(card=>card.signal==="YELLOW").length;
+ $("oddsCountGreen").textContent=overs.length;$("oddsCountRed").textContent=unders.length;$("oddsCountYellow").textContent=watch;
+ $("overGamesList").innerHTML=overs.length?overs.map(card=>card.html).join(""):'<div class="empty">No games currently meet the OVER signal criteria.</div>';
+ $("underGamesList").innerHTML=unders.length?unders.map(card=>card.html).join(""):'<div class="empty">No games currently meet the UNDER signal criteria.</div>';
+ renderQuickJump("over",overs.map(card=>({id:card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock})));
+ renderQuickJump("under",unders.map(card=>({id:card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock})));
 }
 
 const alternatePaceTargets={};
@@ -442,8 +456,8 @@ function renderOdds(data){
 
 
   oddsSignalCards=[];
-  ["oddsCountAll","oddsCountGreen","oddsCountYellow","oddsCountRed"].forEach(id=>$(id).textContent="0");
-  $('oddsGamesList').innerHTML='<div class="empty">No NCAA games are currently in progress. Pregame markets are kept in the Pregame tab.</div>';
+  ["oddsCountGreen","oddsCountYellow","oddsCountRed"].forEach(id=>$(id).textContent="0");$("overGamesList").innerHTML='<div class="empty">No live NCAA games currently have supported FanDuel / DraftKings totals.</div>';$("underGamesList").innerHTML='<div class="empty">No live NCAA games currently have supported FanDuel / DraftKings totals.</div>';renderQuickJump("over",[]);renderQuickJump("under",[]);
+  $('underGamesList').innerHTML='<div class="empty">No NCAA games are currently in progress. Pregame markets are kept in the Pregame tab.</div>';
   return;
  }
  let teamMarketCount=0,gameMarketCount=0;
@@ -512,7 +526,7 @@ function renderOdds(data){
 
 
  oddsSignalCards=rendered;
- bindWatchControls("oddsGamesList");
+ bindWatchControls("overGamesList");bindWatchControls("underGamesList");
  $("oddsCountAll").textContent=rendered.length;
  $("oddsCountGreen").textContent=rendered.filter(card=>card.signal==="GREEN").length;
  $("oddsCountYellow").textContent=rendered.filter(card=>card.signal==="YELLOW").length;
@@ -1006,7 +1020,7 @@ setInterval(() => { if (!document.hidden) loadLive(); }, 15000);
 
 async function loadOdds(){
  const feedRequestStarted=Date.now();
- $('oddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('refreshOddsBoard').disabled=true;
+ $('oddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('refreshOddsBoard').disabled=true;$('refreshOverBoard').disabled=true;
  try{
   const response=await fetch('/api/odds?_ts='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
   const data=await response.json();
@@ -1026,9 +1040,10 @@ async function loadOdds(){
   $('oddsStatus').textContent="Odds feed unavailable: "+error.message;
   $('oddsGamesList').innerHTML='<div class="empty">Odds feed or board rendering error: '+esc(error.message)+'. Try refreshing; if it continues, report this message.</div>';
   return false;
- }finally{$('refreshOddsBoard').disabled=false}
+ }finally{$('refreshOddsBoard').disabled=false;$('refreshOverBoard').disabled=false}
 }
 $('refreshOddsBoard').addEventListener('click',loadOdds);
+$('refreshOverBoard').addEventListener('click',loadOdds);
 
 renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);setInterval(()=>{if(!document.hidden)loadOdds()},120000);
 </script>
