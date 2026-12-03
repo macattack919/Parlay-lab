@@ -291,6 +291,9 @@ $('refresh').addEventListener('click',loadGames);
 function fmtOdds(price){if(price===null||price===undefined)return "—";return Number(price)>0?"+"+price:String(price)}
 function renderOpportunityGroup(targetId,picks,emptyText){
  const target=$(targetId);
+ // The legacy three-leg opportunity panel was removed from the current layout.
+ // Do not let its absence interrupt rendering of the live OVER / UNDER boards.
+ if(!target)return;
  if(!picks.length){target.innerHTML='<div class="empty">'+emptyText+'</div>';return}
  target.innerHTML=picks.map(renderOpportunity).join("");
 }
