@@ -135,8 +135,8 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="sub" id="overOddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
    <div class="sub" id="overOddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
    <div class="signal-filters" aria-label="OVER and UNDER status summary">
-    <button class="signal-filter" type="button" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
-    <button class="signal-filter active" type="button" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
+    <button class="signal-filter active" type="button" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
+    <button class="signal-filter" type="button" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
     <span class="signal-filter" style="cursor:default">WATCH <strong id="oddsCountYellow">0</strong></span>
    </div>
    <div class="quick-jump" id="overQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="over" aria-expanded="true">Minimize</button><span id="overQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="overQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="overGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
@@ -375,10 +375,12 @@ function renderFilteredOdds(){
  const unders=sortCards(oddsSignalCards.filter(card=>card.signal==="RED"));
  const watch=oddsSignalCards.filter(card=>card.signal==="YELLOW").length;
  $("oddsCountGreen").textContent=overs.length;$("oddsCountRed").textContent=unders.length;$("oddsCountYellow").textContent=watch;
- $("overGamesList").innerHTML=overs.length?overs.map(card=>card.html).join(""):'<div class="empty">No games currently meet the OVER signal criteria.</div>';
- $("underGamesList").innerHTML=unders.length?unders.map(card=>card.html).join(""):'<div class="empty">No games currently meet the UNDER signal criteria.</div>';
- renderQuickJump("over",overs.map(card=>({id:card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock})));
- renderQuickJump("under",unders.map(card=>({id:card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock})));
+ const overItems=overs.map(card=>({id:"over-"+card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock,html:card.html.replaceAll(card.jumpId,"over-"+card.jumpId)}));
+ const underItems=unders.map(card=>({id:"under-"+card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock,html:card.html.replaceAll(card.jumpId,"under-"+card.jumpId)}));
+ $("overGamesList").innerHTML=overItems.length?overItems.map(card=>card.html).join(""):'<div class="empty">No games currently meet the OVER signal criteria.</div>';
+ $("underGamesList").innerHTML=underItems.length?underItems.map(card=>card.html).join(""):'<div class="empty">No games currently meet the UNDER signal criteria.</div>';
+ renderQuickJump("over",overItems);
+ renderQuickJump("under",underItems);
 }
 
 const alternatePaceTargets={};
@@ -539,7 +541,7 @@ async function refreshOddsScores(){
   if(!response.ok)throw new Error('ESPN scores returned '+response.status);
   const data=await response.json();
   oddsScoreGames=data.games||[];
-  $('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Updated '+new Date(data.updated||Date.now()).toLocaleTimeString();
+  $('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Updated '+new Date(data.updated||Date.now()).toLocaleTimeString();$('overOddsScoreStatus').textContent=$('oddsScoreStatus').textContent;
   if(window.latestOddsData)renderOdds(window.latestOddsData);
  }catch(error){
   $('oddsScoreStatus').textContent='Live scores unavailable: '+error.message;
@@ -1020,7 +1022,7 @@ setInterval(() => { if (!document.hidden) loadLive(); }, 15000);
 
 async function loadOdds(){
  const feedRequestStarted=Date.now();
- $('oddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('refreshOddsBoard').disabled=true;$('refreshOverBoard').disabled=true;
+ $('oddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('overOddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('refreshOddsBoard').disabled=true;$('refreshOverBoard').disabled=true;
  try{
   const response=await fetch('/api/odds?_ts='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
   const data=await response.json();
@@ -1034,11 +1036,11 @@ async function loadOdds(){
   captureOddsMovementSnapshots(data);
   captureAlternateTotalClosures(data);
   const quota=data.dailyRemaining?(" · "+data.dailyRemaining+" API requests remaining today"):"";
-  $('oddsStatus').textContent="PropLine · Source response "+new Date(data.updated).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString()+quota;
+  $('oddsStatus').textContent="PropLine · Source response "+new Date(data.updated).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString()+quota;$('overOddsStatus').textContent=$('oddsStatus').textContent;
   return true;
  }catch(error){
   $('oddsStatus').textContent="Odds feed unavailable: "+error.message;
-  $('oddsGamesList').innerHTML='<div class="empty">Odds feed or board rendering error: '+esc(error.message)+'. Try refreshing; if it continues, report this message.</div>';
+  $('underGamesList').innerHTML='<div class="empty">Odds feed or board rendering error: '+esc(error.message)+'. Try refreshing; if it continues, report this message.</div>';$('overGamesList').innerHTML=$('underGamesList').innerHTML;$('overOddsStatus').textContent=$('oddsStatus').textContent;
   return false;
  }finally{$('refreshOddsBoard').disabled=false;$('refreshOverBoard').disabled=false}
 }
