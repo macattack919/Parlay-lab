@@ -1081,7 +1081,7 @@ function researchMatchOddsEvent(game,events){
 }
 async function captureResearchSnapshots(){
  if(researchCaptureInFlight||!window.latestLiveData||!window.latestOddsData)return;
- const games=(window.latestLiveData.games||[]).filter(game=>!game.error&&Number(game.period)===2&&game.projection?.method==="possessions_efficiency"&&researchNumber(game.projection?.total)!==null);
+ const games=(window.latestLiveData.games||[]).filter(game=>!game.error&&Number(game.period)===2&&["possessions_efficiency","score_pace_fallback"].includes(game.projection?.method)&&researchNumber(game.projection?.total)!==null);
  const snapshots=[];
  for(const game of games){
   const remaining=researchNumber(game.context?.remainingMinutes??game.projection?.remainingMinutes);
@@ -1099,7 +1099,7 @@ async function captureResearchSnapshots(){
    snapshots.push({
     gameId:String(game.id),matchup:game.matchup,checkpointMinutes:checkpoint,bookmaker:key,period:game.period,clock:game.clock,remainingMinutes:remaining,
     homeScore:researchNumber(game.home?.score),awayScore:researchNumber(game.away?.score),liveTotal:(researchNumber(game.home?.score)||0)+(researchNumber(game.away?.score)||0),
-    marketLine:line,overPrice:researchNumber(over?.price),underPrice:researchNumber(under?.price),projectedTotal:researchNumber(projection.total),
+    marketLine:line,overPrice:researchNumber(over?.price),underPrice:researchNumber(under?.price),projectedTotal:researchNumber(projection.total),projectionMethod:projection.method||"unknown",projectionSample:projection.sample||null,
     projectedRemainingPossessions:researchNumber(projection.projectedRemainingPossessions),possessionsPerMinute:researchNumber(projection.possessionsPerMinute),
     homePPP:researchNumber(projection.homePPP),awayPPP:researchNumber(projection.awayPPP),
     homeTeamFouls:researchNumber(status.home?.teamFouls),awayTeamFouls:researchNumber(status.away?.teamFouls),
