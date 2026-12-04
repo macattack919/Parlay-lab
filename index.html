@@ -1102,7 +1102,7 @@ async function captureResearchSnapshots(){
     marketLine:line,overPrice:researchNumber(over?.price),underPrice:researchNumber(under?.price),projectedTotal:researchNumber(projection.total),
     projectedRemainingPossessions:researchNumber(projection.projectedRemainingPossessions),possessionsPerMinute:researchNumber(projection.possessionsPerMinute),
     homePPP:researchNumber(projection.homePPP),awayPPP:researchNumber(projection.awayPPP),
-    homeTeamFouls:researchNumber(status.home?.fouls?.teamFouls),awayTeamFouls:researchNumber(status.away?.fouls?.teamFouls),
+    homeTeamFouls:researchNumber(status.home?.teamFouls),awayTeamFouls:researchNumber(status.away?.teamFouls),
     homeBonus:status.home?.bonus||null,awayBonus:status.away?.bonus||null,
     homeTimeouts:researchNumber(status.home?.timeouts?.remaining),awayTimeouts:researchNumber(status.away?.timeouts?.remaining),dataQuality:game.dataQuality||{}
    });
