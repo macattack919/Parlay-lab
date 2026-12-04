@@ -532,7 +532,6 @@ function renderOdds(data){
 
  oddsSignalCards=rendered;
  bindWatchControls("overGamesList");bindWatchControls("underGamesList");
- $("oddsCountAll").textContent=rendered.length;
  $("oddsCountGreen").textContent=rendered.filter(card=>card.signal==="GREEN").length;
  $("oddsCountYellow").textContent=rendered.filter(card=>card.signal==="YELLOW").length;
  $("oddsCountRed").textContent=rendered.filter(card=>card.signal==="RED").length;
