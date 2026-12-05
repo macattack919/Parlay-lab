@@ -124,9 +124,9 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="sub" id="oddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
    <div class="sub" id="oddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
    <div class="signal-filters" aria-label="OVER and UNDER status summary">
-    <button class="signal-filter" type="button" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
-    <button class="signal-filter active" type="button" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
-    <button class="signal-filter" type="button" data-board-watch="under" aria-pressed="false">WATCH <strong id="oddsCountYellow">0</strong></button>
+    <button class="signal-filter" type="button" data-filter="GREEN" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
+    <button class="signal-filter active" type="button" data-filter="RED" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
+    <button class="signal-filter" type="button" data-filter="YELLOW" data-board-watch="under" aria-pressed="false">WATCH <strong id="oddsCountYellow">0</strong></button>
    </div>
    <div class="quick-jump" id="underQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="under" aria-expanded="true">Minimize</button><span id="underQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="underQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="underGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
   </section>
@@ -137,9 +137,9 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="sub" id="overOddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
    <div class="sub" id="overOddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
    <div class="signal-filters" aria-label="OVER and UNDER status summary">
-    <button class="signal-filter active" type="button" data-go-view="over">OVER <strong id="overOddsCountGreen">0</strong></button>
-    <button class="signal-filter" type="button" data-go-view="under">UNDER <strong id="overOddsCountRed">0</strong></button>
-    <button class="signal-filter" type="button" data-board-watch="over" aria-pressed="false">WATCH <strong id="overOddsCountYellow">0</strong></button>
+    <button class="signal-filter active" type="button" data-filter="GREEN" data-go-view="over">OVER <strong id="overOddsCountGreen">0</strong></button>
+    <button class="signal-filter" type="button" data-filter="RED" data-go-view="under">UNDER <strong id="overOddsCountRed">0</strong></button>
+    <button class="signal-filter" type="button" data-filter="YELLOW" data-board-watch="over" aria-pressed="false">WATCH <strong id="overOddsCountYellow">0</strong></button>
    </div>
    <div class="quick-jump" id="overQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="over" aria-expanded="true">Minimize</button><span id="overQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="overQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="overGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
   </section>
