@@ -342,7 +342,7 @@ async function settleFinishedPaperGames(scoreboardGames=[]){
  for(const game of finished){
   paperSettledEventIds.add(String(game.id));
   try{
-   const response=await fetch("/api/paper/settle",{method:"POST",headers:{"Content-Type":"application/json"},
+   const response=await fetch("/api/paper-router?action=settle",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({eventId:String(game.id),finalTotal:Number(game.home.score)+Number(game.away.score)})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"Settlement failed");
    if(Number(data.settled||0)>0){$("paperEngineStatus").textContent="Automatically graded "+data.settled+" paper position(s) for "+(game.shortName||game.name||"a completed game")+".";
@@ -914,7 +914,7 @@ async function maybeRunPaperEngine(liveData){
  if(Date.now()-lastPaperEvaluationAt<60000)return;
  lastPaperEvaluationAt=Date.now();paperEvaluationInFlight=true;
  try{
-  const response=await fetch("/api/paper/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},
+  const response=await fetch("/api/paper-router?action=evaluate",{method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({games:liveData.games.map(game=>({...game,league:"ncaa",state:"in"})),oddsEvents:window.latestOddsData.events,
     config:{minProbability:0.68,minEdge:0.08,stakeUnits:1}})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Paper evaluation failed");
@@ -937,7 +937,7 @@ function renderPaperStatus(status,bets=[]){
  if(target&&bets.length)target.innerHTML=bets.slice(0,8).map(b=>'<div class="game-card"><div class="game-top"><strong>'+esc(b.matchup||"Basketball game")+'</strong><span class="status">'+esc(String(b.status||"open").toUpperCase())+'</span></div><div class="sub">'+esc(String(b.side||"").toUpperCase())+' '+esc(String(b.line))+' · '+esc(b.bookmaker||"")+' · '+esc(String(b.price))+' · Model '+(Number(b.model_probability)*100).toFixed(1)+'% · '+esc(b.league||"")+'</div></div>').join("");
 }
 async function loadPaperStatus(){
- try{const response=await fetch("/api/paper/status?limit=8&_ts="+Date.now(),{cache:"no-store"});const data=await response.json();
+ try{const response=await fetch("/api/paper-router?action=status&limit=8&_ts="+Date.now(),{cache:"no-store"});const data=await response.json();
   if(!response.ok)throw new Error(data.error||"Status unavailable");
   renderPaperStatus(data.status||{},data.bets||[]);
  }catch(error){$("paperEngineStatus").textContent="Paper ledger not connected yet: "+error.message;}
@@ -1120,7 +1120,7 @@ async function runMarketScanOne(league){
  let saved={inserted:0,received:0,availabilitySaved:0},saveError=null;
  if((Array.isArray(data.rows)&&data.rows.length)||(Array.isArray(data.availability)&&data.availability.length)){
   try{
-   const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows||[],availability:data.availability||[]})});
+   const capture=await fetch("/api/research-router?action=market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows||[],availability:data.availability||[]})});
    const captureData=await capture.json();
    if(!capture.ok)throw new Error(captureData.error||"unknown Neon save error");
    saved=captureData;
@@ -1157,7 +1157,7 @@ async function runMarketScans(leagues){
 }
 async function loadMarketResearchStatus(){
  try{
-  const response=await fetch("/api/research/market-status?_ts="+Date.now(),{cache:"no-store"});
+  const response=await fetch("/api/research-router?action=market-status&_ts="+Date.now(),{cache:"no-store"});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Status unavailable");
   const s=data.status||{};
   $("marketStoredSnapshots").textContent=Number(s.snapshots||0).toLocaleString();
@@ -1213,7 +1213,7 @@ async function captureResearchSnapshots(){
  }
  if(!snapshots.length)return;
  researchCaptureInFlight=true;
- try{const response=await fetch("/api/research/capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Snapshot save failed");if($("modelResearchStatus"))$("modelResearchStatus").textContent=result.inserted+" new checkpoint snapshot(s) saved · "+new Date().toLocaleTimeString();}
+ try{const response=await fetch("/api/research-router?action=capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Snapshot save failed");if($("modelResearchStatus"))$("modelResearchStatus").textContent=result.inserted+" new checkpoint snapshot(s) saved · "+new Date().toLocaleTimeString();}
  catch(error){console.warn("Research snapshot capture:",error.message);}finally{researchCaptureInFlight=false;}
 }
 async function gradeResearchResults(scoreboardGames){
@@ -1221,7 +1221,7 @@ async function gradeResearchResults(scoreboardGames){
  const completed=(scoreboardGames||[]).filter(game=>String(game.state||"").toLowerCase()==="post"&&researchNumber(game.home?.score)!==null&&researchNumber(game.away?.score)!==null).map(game=>({gameId:String(game.id),homeScore:researchNumber(game.home.score),awayScore:researchNumber(game.away.score)}));
  if(!completed.length)return;
  researchGradeInFlight=true;
- try{const response=await fetch("/api/research/grade",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({games:completed})});if(!response.ok)throw new Error("Final-score grading failed");const result=await response.json();if(result.graded)loadModelResearch();}
+ try{const response=await fetch("/api/research-router?action=grade",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({games:completed})});if(!response.ok)throw new Error("Final-score grading failed");const result=await response.json();if(result.graded)loadModelResearch();}
  catch(error){console.warn("Research grading:",error.message);}finally{researchGradeInFlight=false;}
 }
 function renderResearchThresholdTable(targetId,rows){
@@ -1231,7 +1231,7 @@ function renderResearchThresholdTable(targetId,rows){
 async function loadModelResearch(){
  if(researchStatsInFlight)return;researchStatsInFlight=true;
  try{
-  const response=await fetch("/api/research/stats?_ts="+Date.now(),{cache:"no-store"}),data=await response.json();if(!response.ok)throw new Error(data.error||"Research data unavailable");
+  const response=await fetch("/api/research-router?action=stats&_ts="+Date.now(),{cache:"no-store"}),data=await response.json();if(!response.ok)throw new Error(data.error||"Research data unavailable");
   const stats=data.stats||{},status=data.status||{};
   $("researchSnapshotCount").textContent=Number(status.total||0).toLocaleString();$("researchGameCount").textContent=Number(status.games||0).toLocaleString();
   $("researchGradedCount").textContent=Number(status.graded||0).toLocaleString();$("researchProjectionError").textContent=stats.averageProjectionError===null?"—":stats.averageProjectionError;
