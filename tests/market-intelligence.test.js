@@ -77,3 +77,21 @@ test("different player thresholds are not labeled an arbitrage", () => {
   const result = compareMarketRows(rows);
   assert.equal(result.arbitrageCandidates.length, 0);
 });
+
+test("stale live quote requires a provider timestamp older than three minutes", () => {
+  const now = Date.parse("2026-12-05T20:00:00Z");
+  const rows = normalizeOddsEvents([{
+    id: "game-4", home_team: "Home", away_team: "Away", live: true,
+    bookmakers: [{
+      key: "fanduel",
+      markets: [{
+        key: "totals",
+        last_update: "2026-12-05T19:55:00Z",
+        outcomes: [{ name: "Over", point: 149.5, price: -110 }]
+      }]
+    }]
+  }], "nba");
+  const result = compareMarketRows(rows, now);
+  assert.equal(result.staleLiveQuotes.length, 1);
+  assert.equal(result.staleLiveQuotes[0].ageSeconds, 300);
+});
