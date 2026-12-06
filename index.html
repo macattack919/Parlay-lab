@@ -61,9 +61,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
   <div class="live-pill">NCAA MEN'S</div>
  </div>
  <nav>
-  <button class="nav active" data-view="live">Live Game</button>
-  <button class="nav" data-view="under">UNDER Board</button>
-  <button class="nav" data-view="over">OVER Board</button>
+  <button class="nav active" data-view="live">Live Intelligence</button>
   <button class="nav" data-view="slate">Today's Slate</button>
   <button class="nav" data-view="margin">Margin Lab</button>
   <button class="nav" data-view="research">Market Research</button>
@@ -100,10 +98,10 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
  </section>
  <section class="page active" id="page-live">
   <section class="panel">
-   <div class="panel-head"><div><div class="section-kicker">LIVE GAME INTELLIGENCE · GFI MODEL</div><h2>NCAA Live Projections</h2></div><button class="boost" id="refreshLive" type="button">↻ Refresh live games</button></div>
+   <div class="panel-head"><div><div class="section-kicker">LIVE GAME INTELLIGENCE · GFI MODEL</div><h2>Live Intelligence</h2></div><button class="boost" id="refreshLive" type="button">↻ Refresh live games</button></div>
    <div class="sub" id="liveStatus">Connecting to ESPN live game data…</div>
    <div class="signal-filters" id="liveSignalFilters" aria-label="Filter games by signal">
-    <button class="signal-filter active" type="button" data-filter="ALL">ALL <strong id="countAll">0</strong></button>
+    <button class="signal-filter active" type="button" data-filter="ALL">ALL GAMES <strong id="countAll">0</strong></button>
     <button class="signal-filter" type="button" data-filter="GREEN">OVER <strong id="countGreen">0</strong></button>
     <button class="signal-filter" type="button" data-filter="YELLOW">WATCH <strong id="countYellow">0</strong></button>
     <button class="signal-filter" type="button" data-filter="RED">UNDER <strong id="countRed">0</strong></button>
@@ -131,32 +129,6 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="sub" id="marginStatus">Monitoring second-half games with 8 minutes or less remaining. No sportsbook odds feed required.</div>
    <div class="notice">Estimates are model-based, not calibrated betting probabilities yet. The model uses GFI team projections and a time-sensitive margin-uncertainty estimate. Compare the predicted range with the sportsbook's winning-margin bands before placing a bet.</div>
    <div class="quick-jump" id="marginQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="margin" aria-expanded="true">Minimize</button><span id="marginQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="marginQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="marginGames" style="margin-top:12px"><div class="empty">Waiting for live second-half games…</div></div>
-  </section>
- </section>
- <section class="page" id="page-under">
-  <section class="panel" id="oddsBoard">
-   <div class="panel-head"><div><div class="section-kicker">UNDER OPPORTUNITIES · PROPLINE LIVE ODDS</div><h2>UNDER Board</h2></div><button class="boost" id="refreshOddsBoard" type="button">↻ Refresh lines</button></div>
-   <div class="sub" id="oddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
-   <div class="sub" id="oddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
-   <div class="signal-filters" aria-label="OVER and UNDER status summary">
-    <button class="signal-filter" type="button" data-filter="GREEN" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
-    <button class="signal-filter active" type="button" data-filter="RED" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="YELLOW" data-board-watch="under" aria-pressed="false">WATCH <strong id="oddsCountYellow">0</strong></button>
-   </div>
-   <div class="quick-jump" id="underQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="under" aria-expanded="true">Minimize</button><span id="underQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="underQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="underGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
-  </section>
- </section>
- <section class="page" id="page-over">
-  <section class="panel" id="overBoard">
-   <div class="panel-head"><div><div class="section-kicker">OVER OPPORTUNITIES · PROPLINE LIVE ODDS</div><h2>OVER Board</h2></div><button class="boost" id="refreshOverBoard" type="button">↻ Refresh lines</button></div>
-   <div class="sub" id="overOddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
-   <div class="sub" id="overOddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
-   <div class="signal-filters" aria-label="OVER and UNDER status summary">
-    <button class="signal-filter active" type="button" data-filter="GREEN" data-go-view="over">OVER <strong id="overOddsCountGreen">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="RED" data-go-view="under">UNDER <strong id="overOddsCountRed">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="YELLOW" data-board-watch="over" aria-pressed="false">WATCH <strong id="overOddsCountYellow">0</strong></button>
-   </div>
-   <div class="quick-jump" id="overQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="over" aria-expanded="true">Minimize</button><span id="overQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="overQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="overGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
   </section>
  </section>
    <section class="page" id="page-research">
@@ -464,41 +436,6 @@ function oddsBoardSignal(event, score){
  if(edge<=-5) return {key:"RED",label:"UNDER",color:"#e9a0a8",reason:"GFI projection is "+Math.abs(edge).toFixed(1)+" points below the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
  return {key:"YELLOW",label:"WATCH",color:"#f4d58d",reason:"GFI projection is within 5 points of the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
 }
-let oddsSignalCards=[];
-const oddsBoardFilters={over:"OVER",under:"UNDER"};
-function renderFilteredOdds(){
- const sortCards=cards=>cards.slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
- const overs=sortCards(oddsSignalCards.filter(card=>card.signal==="GREEN"));
- const unders=sortCards(oddsSignalCards.filter(card=>card.signal==="RED"));
- const watches=sortCards(oddsSignalCards.filter(card=>card.signal==="YELLOW"));
- $("oddsCountGreen").textContent=overs.length;$("oddsCountRed").textContent=unders.length;$("oddsCountYellow").textContent=watches.length;$("overOddsCountGreen").textContent=overs.length;$("overOddsCountRed").textContent=unders.length;$("overOddsCountYellow").textContent=watches.length;
- const selectedOver=oddsBoardFilters.over==="WATCH"?watches:overs;
- const selectedUnder=oddsBoardFilters.under==="WATCH"?watches:unders;
- const overItems=selectedOver.map(card=>({id:"over-"+card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock,html:card.html.replaceAll(card.jumpId,"over-"+card.jumpId)}));
- const underItems=selectedUnder.map(card=>({id:"under-"+card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock,html:card.html.replaceAll(card.jumpId,"under-"+card.jumpId)}));
- document.querySelectorAll("#page-over .signal-filters .signal-filter").forEach(button=>{
-  const active=button.dataset.boardWatch==="over"?oddsBoardFilters.over==="WATCH":button.dataset.goView==="over"&&oddsBoardFilters.over==="OVER";
-  button.classList.toggle("active",active);if(button.dataset.boardWatch)button.setAttribute("aria-pressed",String(active));
- });
- document.querySelectorAll("#page-under .signal-filters .signal-filter").forEach(button=>{
-  const active=button.dataset.boardWatch==="under"?oddsBoardFilters.under==="WATCH":button.dataset.goView==="under"&&oddsBoardFilters.under==="UNDER";
-  button.classList.toggle("active",active);if(button.dataset.boardWatch)button.setAttribute("aria-pressed",String(active));
- });
- $("overGamesList").innerHTML=overItems.length?overItems.map(card=>card.html).join(""):'<div class="empty">No games currently meet the '+oddsBoardFilters.over+' signal criteria.</div>';
- $("underGamesList").innerHTML=underItems.length?underItems.map(card=>card.html).join(""):'<div class="empty">No games currently meet the '+oddsBoardFilters.under+' signal criteria.</div>';
- renderQuickJump("over",overItems);
- renderQuickJump("under",underItems);
-}
-document.querySelectorAll("#page-over .signal-filters, #page-under .signal-filters").forEach(filters=>{
- filters.addEventListener("click",event=>{
-  const button=event.target.closest("button");if(!button)return;
-  const board=filters.closest("#page-over")?"over":"under";
-  if(button.dataset.boardWatch===board){oddsBoardFilters[board]="WATCH";renderFilteredOdds();return;}
-  const target=button.dataset.goView;
-  if(target==="over"||target==="under"){oddsBoardFilters[target]=target.toUpperCase();renderFilteredOdds();}
- });
-});
-
 const alternatePaceTargets={};
 function renderAlternatePace(current,remaining,observed,key){
  const value=alternatePaceTargets[key]??"";
@@ -542,127 +479,12 @@ function findSupportedOddsEventForGame(game,events=window.latestOddsData?.events
 }
 function gameHasSupportedBookTotal(game){return !!findSupportedOddsEventForGame(game);}
 function renderOdds(data){
- const cleanForLive=value=>cleanTeamName(value);
- const liveFeedGames=(window.latestLiveData?.games||[]).filter(game=>!game.error);
- const liveScores=oddsScoreGames.filter(game=>game.state==="in");
- const liveEntries=[];
- const addEntry=(score,source)=>{
-  const away=cleanForLive(score.away?.name),home=cleanForLive(score.home?.name);
-  if(!away||!home)return;
-  const existing=liveEntries.find(entry=>{
-   const ea=cleanForLive(entry.score.away?.name),eh=cleanForLive(entry.score.home?.name);
-   return (ea===away||ea.includes(away)||away.includes(ea))&&(eh===home||eh.includes(home)||home.includes(eh));
-  });
-  if(existing){if(source==="live")existing.score=score;return;}
-  liveEntries.push({score,providerOnly:source==="live",source});
- };
- liveFeedGames.forEach(game=>addEntry({...game,state:"in"},"live"));
- liveScores.forEach(game=>addEntry(game,"scoreboard"));
- (data.events||[]).filter(event=>event.live===true).forEach(event=>addEntry({
-  id:event.id,state:"in",away:{name:event.awayTeam,score:null},home:{name:event.homeTeam,score:null}
- },"propLine"));
-
- const eligibleEvents=(data.events||[]).filter(event=>event.live===true&&(event.bookmakers||[]).some(book=>["fanduel","draftkings"].includes(String(book.key||"").toLowerCase())&&!book.pregameOnly&&(book.markets||[]).some(market=>market.key==="totals"&&(!market.period||market.period==="full")&&market.lineType!=="alternate"&&(market.outcomes||[]).some(outcome=>Number.isFinite(Number(outcome.point))&&Number.isFinite(Number(outcome.price))))));
- for(let i=liveEntries.length-1;i>=0;i--){
-  const score=liveEntries[i].score,away=cleanForLive(score.away?.name),home=cleanForLive(score.home?.name);
-  const eligible=eligibleEvents.some(event=>{const ea=cleanForLive(event.awayTeam),eh=cleanForLive(event.homeTeam);return (away===ea||away.includes(ea)||ea.includes(away))&&(home===eh||home.includes(eh)||eh.includes(home));});
-  if(!eligible)liveEntries.splice(i,1);
- }
- $('quotaSummary').textContent=data.dailyRemaining?data.dailyRemaining+' left today':'Available';
- renderOpportunities(data);
- if(!liveEntries.length){
-
-
-  oddsSignalCards=[];
-  ["oddsCountGreen","oddsCountYellow","oddsCountRed"].forEach(id=>$(id).textContent="0");$("overGamesList").innerHTML='<div class="empty">No live NCAA games currently have supported FanDuel / DraftKings totals.</div>';$("underGamesList").innerHTML='<div class="empty">No live NCAA games currently have supported FanDuel / DraftKings totals.</div>';renderQuickJump("over",[]);renderQuickJump("under",[]);
-  $('underGamesList').innerHTML='<div class="empty">No NCAA games are currently in progress. Pregame markets are kept in the Pregame tab.</div>';
-  return;
- }
- let teamMarketCount=0,gameMarketCount=0;
- const rendered=liveEntries.map(({score,providerOnly})=>{
-  const clean=value=>cleanTeamName(value);
-  const away=clean(score.away?.name),home=clean(score.home?.name);
-  const event=(data.events||[]).find(item=>{
-   const ea=clean(item.awayTeam),eh=clean(item.homeTeam);
-   return (ea===away||ea.includes(away)||away.includes(ea))&&(eh===home||eh.includes(home)||home.includes(eh));
-  })||{id:score.id,awayTeam:score.away?.name||"Away",homeTeam:score.home?.name||"Home",bookmakers:[]};
-  const candidates=[];
-  if(event.live===true||score.state==="in"||providerOnly)(event.bookmakers||[]).forEach(book=>{
-   if(!["fanduel","draftkings"].includes(String(book.key||"").toLowerCase()))return;
-   (book.markets||[]).forEach(market=>{
-    if(market.key!=="totals"||(market.period&&market.period!=="full")||market.lineType==="alternate")return;
-    const over=(market.outcomes||[]).find(o=>String(o.name).toLowerCase()==="over");
-    const under=(market.outcomes||[]).find(o=>String(o.name).toLowerCase()==="under");
-    if(!over||!under)return;
-    const implied=price=>{const p=Number(price);return !Number.isFinite(p)||p===0?1:(p>0?100/(p+100):Math.abs(p)/(Math.abs(p)+100));};
-    const po=implied(over.price),pu=implied(under.price);
-    const lineScore=Math.abs(po-pu)+0.2*(Math.abs(po-0.5238)+Math.abs(pu-0.5238));
-    candidates.push({book:book.title,bookKey:book.key,label:market.team?market.team+" team total":"Full-game total",team:market.team||"",point:over.point??under.point,over,under,link:book.link,lineScore});
-   });
-  });
-  const mainLines=new Map();
-  candidates.forEach(row=>{
-   const key=[row.bookKey,row.team||"GAME"].join("|");
-   const prior=mainLines.get(key);
-   if(!prior||row.lineScore<prior.lineScore)mainLines.set(key,row);
-  });
-  const rows=[...mainLines.values()].sort((a,b)=>(a.team?1:0)-(b.team?1:0));
-  teamMarketCount+=rows.filter(row=>!!row.team).length;
-  gameMarketCount+=rows.filter(row=>!row.team).length;
-  const matchedLive=liveFeedGames.find(game=>{
-   const ga=clean(game.away?.name),gh=clean(game.home?.name);
-   return (ga===away||ga.includes(away)||away.includes(ga))&&(gh===home||gh.includes(home)||home.includes(gh));
-  });
-  const signal=oddsBoardSignal(event,{...score,state:"in"});
-  const live=matchedLive||signal.live;
-  // Keep the Over/Under Board classification identical to the Live tab's already-evaluated game card.
-  const liveSignalCard=liveSignalCards.find(card=>card.watchKey===gameWatchKey(live?.away?.name||score.away?.name,live?.home?.name||score.home?.name));
-  if(liveSignalCard){
-   signal.key=liveSignalCard.signal;
-   signal.label=liveSignalCard.signal==="RED"?"UNDER":liveSignalCard.signal==="GREEN"?"OVER":"WATCH";
-   signal.color=liveSignalCard.signal==="RED"?"#e9a0a8":liveSignalCard.signal==="GREEN"?"#86d6b5":"#f4d58d";
-  }
-  const projectionValue=signal.projection??live?.projection?.total;
-  const hasValidProjection=projectionValue!==null&&projectionValue!==undefined&&Number.isFinite(Number(projectionValue));
-  const edgeValue=signal.edge!==null&&signal.edge!==undefined&&Number.isFinite(Number(signal.edge))?Number(signal.edge):null;
-  const oddsCurrentTotal=Number(signal.current??(Number(live?.home?.score||0)+Number(live?.away?.score||0)));
-  const oddsCurrentPace=live?calculateCurrentScoringPace(oddsCurrentTotal,live.projection?.elapsedMinutes,live.period,live.clock):null;
-  const watchKey=gameWatchKey(event.awayTeam,event.homeTeam);
-  const liveMetricsBlock=live
-   ? '<div class="total-focus"><div class="total-focus-head"><span class="total-focus-signal" style="color:'+signal.color+'">'+esc(signal.label)+'</span><span><span class="total-focus-clock">'+esc(formatHalf(live.period))+' · '+esc(live.clock)+'</span>'+(live.context?.timeoutActive?'<span class="timeout-pill">TIMEOUT'+(live.context.timeoutTeamName?' · '+esc(live.context.timeoutTeamName):'')+'</span>':'')+'</span></div>'+
-     '<div class="total-focus-scoreboard"><div class="total-focus-team"><span>'+esc(live.away?.name||event.awayTeam)+'</span><strong>'+Number(live.away?.score||0)+'</strong></div><div class="total-focus-team"><span>'+esc(live.home?.name||event.homeTeam)+'</span><strong>'+Number(live.home?.score||0)+'</strong></div></div>'+
-     '<div class="total-focus-cell current"><small>CURRENT SCORE TOTAL</small><strong>'+Number(signal.current??(Number(live.home?.score||0)+Number(live.away?.score||0)))+'</strong></div>'+
-     '<div class="total-focus-cell projected"><small>GFI PROJECTED FINAL</small><strong>'+(hasValidProjection?Number(projectionValue).toFixed(1):'WAITING')+'</strong></div>'+
-     '<div class="total-focus-cell market"><small>SPORTSBOOK LIVE FULL-GAME TOTALS</small><div class="book-lines">'+(signal.lines||[]).map(line=>'<span class="book-chip">'+esc(line.book)+' <b>'+line.point+'</b></span>').join('')+'</div></div>'+
-     '<div class="total-focus-note">'+(hasValidProjection&&signal.lines?.length?'Model vs market: '+(edgeValue===null?'—':'<span class="pace-highlight">'+(edgeValue>0?'+':'')+edgeValue.toFixed(1)+'</span>')+' pts · Remaining possessions '+(Number.isFinite(Number(live.projection?.projectedRemainingPossessions))?'<span class="pace-highlight">'+Number(live.projection.projectedRemainingPossessions).toFixed(1)+'</span> per team':'—')+' · Combined PPP '+(Number.isFinite(Number(live.projection?.combinedPPP))?'<span class="pace-highlight">'+Number(live.projection.combinedPPP).toFixed(2)+'</span>':'—')+' · Market needed PPP '+(Number(live.projection?.projectedRemainingPossessions)>0?'<span class="pace-highlight">'+((Number(signal.marketLine)-Number(signal.current))/Number(live.projection.projectedRemainingPossessions)).toFixed(2)+'</span>':'—')+' · Needed '+(signal.neededPace==null||!Number.isFinite(Number(signal.neededPace))?'—':'<span class="pace-highlight">'+Number(signal.neededPace).toFixed(2)+'</span>')+' pts/min · Scoring pace '+(signal.scoringPace==null||!Number.isFinite(Number(signal.scoringPace))?'—':Number(signal.scoringPace).toFixed(2)+' pts/min'):!hasValidProjection?'GFI is waiting for a valid projection. Current score and live market lines are still shown.':'Waiting for FanDuel / DraftKings live full-game total.')+'</div>'+renderAlternatePace(oddsCurrentTotal,Number(live.projection?.remainingMinutes),oddsCurrentPace,watchKey)+'</div>'
-   : '<div class="notice">WAITING · Live GFI game data is not available yet.</div>';
-  const marketRows=rows.length?rows.map(row=>'<div class="result-row"><span><strong>'+esc(row.book)+'</strong><br><span class="muted">'+esc(row.label)+' · '+(row.point??'—')+'</span></span><span style="text-align:right"><strong>O '+fmtOdds(row.over?.price)+'</strong><br><strong>U '+fmtOdds(row.under?.price)+'</strong></span></div>').join(''):'<div class="notice">WAITING · No live DraftKings or FanDuel totals are available for this game. Pregame markets are hidden.</div>';
-  const jumpId=quickJumpId("odds",watchKey),jumpLabel=shortTeamName(event.awayTeam||"Away")+" at "+shortTeamName(event.homeTeam||"Home");
-  const html='<div id="'+jumpId+'" class="game-card quick-jump-target"><div class="game-top"><strong>'+esc(event.awayTeam)+' at '+esc(event.homeTeam)+'</strong><span class="status">LIVE'+(providerOnly?' · SCORE FEED PENDING':'')+'</span></div>'+liveMetricsBlock+marketRows+'</div>';
-  return {watchKey,jumpId,jumpLabel,jumpScore:(score.away?.score??"—")+"–"+(score.home?.score??"—"),jumpClock:live?formatHalf(live.period)+" "+live.clock:"LIVE",signal:signal.key,hasMarket:rows.length>0,remainingMinutes:Number.isFinite(Number(live?.projection?.remainingMinutes))?Number(live.projection.remainingMinutes):Infinity,html};
- });
-
-
- oddsSignalCards=rendered;
- bindWatchControls("overGamesList");bindWatchControls("underGamesList");
- $("oddsCountGreen").textContent=rendered.filter(card=>card.signal==="GREEN").length;
- $("oddsCountYellow").textContent=rendered.filter(card=>card.signal==="YELLOW").length;
- $("oddsCountRed").textContent=rendered.filter(card=>card.signal==="RED").length;
- renderFilteredOdds();
+  // Live Intelligence renders the unified card from the same committed
+  // live-model and sportsbook snapshots. Keep only shared odds metadata
+  // and the separate pregame opportunities view here.
+  $("quotaSummary").textContent=data.dailyRemaining?data.dailyRemaining+" left today":"Available";
+  renderOpportunities(data);
 }
-async function refreshOddsScores(){
- try{
-  const response=await fetch('/api/scores?league=ncaa',{cache:'no-store'});
-  if(!response.ok)throw new Error('ESPN scores returned '+response.status);
-  const data=await response.json();
-  oddsScoreGames=data.games||[];
-  $('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Updated '+new Date(data.updated||Date.now()).toLocaleTimeString();$('overOddsScoreStatus').textContent=$('oddsScoreStatus').textContent;
-  if(window.latestOddsData)renderOdds(window.latestOddsData);
- }catch(error){
-  $('oddsScoreStatus').textContent='Live scores unavailable: '+error.message;
- }
-}
-
 
 const ALT_CLOSURE_KEY="parlayLab.dkAlternateClosures.v1";
 const ALT_STATE_KEY="parlayLab.dkAlternateState.v1";
@@ -1186,7 +1008,6 @@ async function runRefreshCycle({forceAll=false}={}){
   }else if(fetchOdds&&oddsResult.status==="rejected"){
    errors.push("Odds: "+oddsResult.reason.message);
    $("oddsStatus").textContent="Odds refresh failed; retaining last successful markets. "+oddsResult.reason.message;
-   $("overOddsStatus").textContent=$("oddsStatus").textContent;
   }
   completedAt=Date.now();
   if(fetchScores&&scoresResult.status==="fulfilled"){
@@ -1243,8 +1064,6 @@ async function refreshAllData(){return runRefreshCycle({forceAll:true});}
 async function loadOdds(){return runRefreshCycle({forceAll:true});}
 $("refreshLive").addEventListener("click",loadLive);
 $("floatingRefresh").addEventListener("click",refreshAllData);
-$("refreshOddsBoard").addEventListener("click",loadOdds);
-$("refreshOverBoard").addEventListener("click",loadOdds);
 setInterval(()=>{if(!document.hidden)runRefreshCycle();},15000);
 
 
