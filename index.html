@@ -1204,7 +1204,8 @@ async function runMarketScans(leagues){
   const results=await Promise.allSettled(leagues.map(runMarketScanOne));
   const succeeded=results.filter(item=>item.status==="fulfilled");
   const failed=results.filter(item=>item.status==="rejected");
-  const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);\n  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);
+  const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);
+  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);
   const requests=succeeded.map(item=>{
    const q=item.value.data.quota||{};
    return item.value.league.toUpperCase()+" "+(q.dailyRemaining??"quota n/a")+" requests remaining";
