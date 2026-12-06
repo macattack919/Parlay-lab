@@ -482,7 +482,7 @@ function renderOdds(data){
   // live-model and sportsbook snapshots. Keep only shared odds metadata
   // and the separate pregame opportunities view here.
   $("quotaSummary").textContent=data.dailyRemaining?data.dailyRemaining+" left today":"Available";
-  renderOpportunities(data);
+  // Legacy parlay-opportunity rendering is intentionally not part of the totals board.
 }
 
 const ALT_CLOSURE_KEY="parlayLab.dkAlternateClosures.v1";
