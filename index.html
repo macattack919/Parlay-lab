@@ -265,7 +265,6 @@ function bindWatchControls(listId){
   watchedGames=isWatched(key)?watchedGames.filter(item=>item!==key):[...watchedGames,key];
   try{localStorage.setItem(WATCHED_GAMES_KEY,JSON.stringify(watchedGames));}catch{}
   if(listId==="liveGamesList"&&window.latestLiveData)renderLiveGames(window.latestLiveData);
-  if((listId==="overGamesList"||listId==="underGamesList")&&window.latestOddsData)renderOdds(window.latestOddsData);
  });
 }
 
@@ -951,7 +950,7 @@ let lastOddsRefreshAt=0;
 const SCORES_REFRESH_MS=30000;
 const ODDS_REFRESH_MS=120000;
 function setRefreshControls(busy){
- ["refresh","refreshLive","refreshOddsBoard","refreshOverBoard","floatingRefresh"].forEach(id=>{const node=$(id);if(node)node.disabled=busy;});
+ ["refresh","refreshLive","floatingRefresh"].forEach(id=>{const node=$(id);if(node)node.disabled=busy;});
  const floating=$("floatingRefresh");
  if(floating){floating.dataset.refreshing=busy?"true":"false";$("floatingRefreshLabel").textContent=busy?"Refreshing synchronized data…":"Refresh all data";}
 }
@@ -971,7 +970,7 @@ async function runRefreshCycle({forceAll=false}={}){
  const fetchOdds=forceAll||!lastOddsRefreshAt||cycleStartedAt-lastOddsRefreshAt>=ODDS_REFRESH_MS;
  $("feedStatus").textContent="Syncing scoreboard, live projections and sportsbook markets…";
  $("liveStatus").textContent="Syncing live game state and GFI projections…";
- if(fetchOdds){$("oddsStatus").textContent="Syncing FanDuel / DraftKings markets…";$("overOddsStatus").textContent=$("oddsStatus").textContent;}
+  if(fetchOdds)$("liveStatus").textContent="Syncing FanDuel / DraftKings markets…";
  const jobs=[
   fetchRefreshJson("/api/live?_ts="+cycleStartedAt),
   fetchScores?fetchRefreshJson("/api/scores?league=ncaa&_ts="+cycleStartedAt):Promise.resolve(null),
@@ -1007,21 +1006,21 @@ async function runRefreshCycle({forceAll=false}={}){
    captureAlternateTotalClosures(data);
   }else if(fetchOdds&&oddsResult.status==="rejected"){
    errors.push("Odds: "+oddsResult.reason.message);
-   $("oddsStatus").textContent="Odds refresh failed; retaining last successful markets. "+oddsResult.reason.message;
+   $("liveStatus").textContent="Odds refresh failed; retaining last successful markets. "+oddsResult.reason.message;
   }
   completedAt=Date.now();
   if(fetchScores&&scoresResult.status==="fulfilled"){
    renderGames();
    const sourceTime=new Date(scoresResult.value.updated||completedAt).toLocaleTimeString();
-   $("oddsScoreStatus").textContent="ESPN scores · "+oddsScoreGames.filter(game=>game.state==="in").length+" live · Source "+sourceTime;
+
   }
   if(window.latestLiveData){
    renderLiveGames(window.latestLiveData);
    renderMarginLab(window.latestLiveData);
    evaluateSignalBoard(window.latestLiveData);
   }
-  // Render the odds boards only after the latest score, live-model and odds
-  // payloads have all been committed, so both boards share one data snapshot.
+   // Commit the latest snapshots, then render the single unified Live Intelligence board.
+
   if(window.latestOddsData)renderOdds(window.latestOddsData);
   if(window.latestLiveData&&window.latestOddsData){
    maybeRunPaperEngine(window.latestLiveData);
@@ -1034,12 +1033,12 @@ async function runRefreshCycle({forceAll=false}={}){
   }
   if(window.latestOddsData){
    const quota=window.latestOddsData.dailyRemaining?(" · "+window.latestOddsData.dailyRemaining+" requests remaining today"):"";
-   $("oddsStatus").textContent="PropLine · Source "+new Date(window.latestOddsData.updated||completedAt).toLocaleTimeString()+" · "+syncLabel+quota+(errors.some(error=>error.startsWith("Odds:"))?" · LAST GOOD DATA":"");
-   $("overOddsStatus").textContent=$("oddsStatus").textContent;
+   $("liveStatus").textContent+="PropLine · Source "+new Date(window.latestOddsData.updated||completedAt).toLocaleTimeString()+" · "+syncLabel+quota+(errors.some(error=>error.startsWith("Odds:"))?" · LAST GOOD DATA":"");
+
   }
   if(fetchScores&&scoresResult.status==="fulfilled"){
    $("feedStatus").textContent="ESPN scoreboard · Source "+new Date(scoresResult.value.updated||completedAt).toLocaleTimeString()+" · "+syncLabel;
-   $("oddsScoreStatus").textContent+=" · "+syncLabel;
+
   }else if(!fetchScores){
    $("feedStatus").textContent="ESPN scoreboard · Last source "+(games.length?"available":"not yet available")+" · "+syncLabel;
   }
