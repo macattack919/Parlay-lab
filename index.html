@@ -41,7 +41,8 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
 .market-scan-pill.arb{color:#86efac;border-color:#34765b}
 .market-scan-section-title{font-size:10px;font-weight:900;letter-spacing:1px;color:#9bdcff;margin:13px 0 7px}
 @media(max-width:760px){.market-scan-grid{grid-template-columns:1fr}.market-scan-metrics{grid-template-columns:repeat(2,1fr)!important}}
-\n</style>
+
+</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -1185,7 +1186,7 @@ async function runMarketScanOne(league){
  const data=await response.json();
  if(!response.ok)throw new Error((league.toUpperCase()+": ")+(data.error||"Market scan failed"));
  let saved={inserted:0,received:0};
- if(Array.isArray(data.rows)&&data.rows.length){
+ if((Array.isArray(data.rows)&&data.rows.length)||(Array.isArray(data.availability)&&data.availability.length)){
   const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows,availability:data.availability||[]})});
   const captureData=await capture.json();
   if(!capture.ok)throw new Error(league.toUpperCase()+" scan succeeded but Neon save failed: "+(captureData.error||"unknown error"));
@@ -1236,7 +1237,8 @@ $("scanNCAA")?.addEventListener("click",()=>runMarketScans(["ncaa"]));
 $("scanNBA")?.addEventListener("click",()=>runMarketScans(["nba"]));
 $("scanBoth")?.addEventListener("click",()=>runMarketScans(["ncaa","nba"]));
 document.querySelector('nav .nav[data-view="research"]')?.addEventListener("click",loadMarketResearchStatus);
-\nconst researchCheckpoints=[10,6,4,3,2];
+
+const researchCheckpoints=[10,6,4,3,2];
 let researchCaptureInFlight=false,researchGradeInFlight=false,researchStatsInFlight=false;
 function researchNumber(value){const n=Number(value);return value===null||value===undefined||value===""||!Number.isFinite(n)?null:n;}
 function researchTeamKey(value){return cleanTeamName(String(value||"")).toLowerCase().replace(/[^a-z0-9]/g,"");}
