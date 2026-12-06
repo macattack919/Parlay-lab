@@ -1178,6 +1178,10 @@ function renderMarketScanLeague(league,data,saveResult,saveError){
   cards.push('<div class="market-scan-section-title">LINE DISCREPANCIES · '+lines.length+'</div>');
   cards.push(...lines.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+'<br>FanDuel '+esc(item.fanduelLine)+' vs DraftKings '+esc(item.draftkingsLine)+' · '+esc(item.difference)+' point difference</div></div>'));
  }
+ if(stale.length){
+  cards.push('<div class="market-scan-section-title">STALE LIVE QUOTES · '+stale.length+'</div>');
+  cards.push(...stale.slice(0,8).map(item=>'<div class="market-scan-card"><span class="market-scan-pill">AGE CHECK</span><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.bookmakerTitle)+' · '+esc(item.marketDescription)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+' '+esc(item.line)+'<br>Provider timestamp is '+Math.floor(item.ageSeconds/60)+'m '+(item.ageSeconds%60)+'s old. Flag threshold: 3 minutes.</div></div>'));
+ }
  const saveText=saveError?"Neon save failed: "+saveError:saveResult?saveResult.inserted+" new Neon snapshots saved":"Neon save not confirmed";
  cards.push('<div class="sub" style="margin-top:7px">Books: '+esc((comparison.books||[]).join(" / ")||"No supported books")+' · '+esc(saveText)+'</div>');
  target.innerHTML=cards.join("");
