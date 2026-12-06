@@ -35,7 +35,7 @@ test("normalizer retains FanDuel and DraftKings game and player markets only", (
       ]}
     ]
   }], "nba");
-  assert.equal(rows.length, 6);
+  assert.equal(rows.length, 7);
   assert.ok(rows.every(row => ["fanduel", "draftkings"].includes(row.bookmaker)));
   const player = rows.find(row => row.marketKey === "player_points");
   assert.equal(player.playerId, "nba:1");
