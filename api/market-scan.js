@@ -40,6 +40,22 @@ export default async function handler(req, res) {
 
     const events = Array.isArray(body) ? body : (body.events || body.data || []);
     const rows = normalizeOddsEvents(events, league);
+    const requestedMarkets = markets.split(",");
+    const availability = events.flatMap(event => {
+      const books = event.bookmakers || [];
+      return ["fanduel", "draftkings"].flatMap(bookmaker => {
+        const book = books.find(item => String(item.key || "").toLowerCase() === bookmaker);
+        return requestedMarkets.map(marketKey => ({
+          league,
+          eventId: String(event.id),
+          matchup: (event.away_team || event.awayTeam || "Away") + " at " + (event.home_team || event.homeTeam || "Home"),
+          bookmaker,
+          marketKey,
+          bookmakerReturned: Boolean(book),
+          marketReturned: book ? (book.markets || []).some(item => item.key === marketKey) : null
+        }));
+      });
+    });
     const comparison = compareMarketRows(rows);
     const books = [...new Set(rows.map(row => row.bookmaker))];
     const marketCounts = rows.reduce((counts, row) => {
@@ -54,7 +70,7 @@ export default async function handler(req, res) {
       source: "PropLine",
       league,
       sportKey,
-      requestedMarkets: markets.split(","),
+      requestedMarkets,\n      availability,
       updated: new Date().toISOString(),
       eventCount: events.length,
       books,
