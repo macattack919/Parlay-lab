@@ -10,7 +10,10 @@ export default async function handler(req,res) {
     const config=req.body?.config&&typeof req.body.config==="object"?req.body.config:{};
     const evaluation=evaluatePaperCandidates({games,markets,config});
     const stake=Number(config.stakeUnits)>0?Math.min(5,Number(config.stakeUnits)):1;
-    const saved=await insertPaperBets(evaluation.qualified,stake);
+    const before=await getPaperBetStatus();
+    const openCapacity=Math.max(0,30-Number(before.open_bets||0));
+    const toInsert=evaluation.qualified.slice(0,openCapacity);
+    const saved=await insertPaperBets(toInsert,stake);
     const status=await getPaperBetStatus();
     res.setHeader("Cache-Control","no-store");
     return res.status(200).json({ok:true,evaluation:{...evaluation,qualifiedCount:evaluation.qualified.length,
