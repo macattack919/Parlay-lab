@@ -1186,16 +1186,18 @@ async function runMarketScanOne(league){
  const response=await fetch("/api/market-scan?league="+encodeURIComponent(league)+"&_ts="+Date.now(),{cache:"no-store"});
  const data=await response.json();
  if(!response.ok)throw new Error((league.toUpperCase()+": ")+(data.error||"Market scan failed"));
- let saved={inserted:0,received:0};
+ let saved={inserted:0,received:0,availabilitySaved:0},saveError=null;
  if((Array.isArray(data.rows)&&data.rows.length)||(Array.isArray(data.availability)&&data.availability.length)){
-  const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows,availability:data.availability||[]})});
-  const captureData=await capture.json();
-  if(!capture.ok)throw new Error(league.toUpperCase()+" scan succeeded but Neon save failed: "+(captureData.error||"unknown error"));
-  saved=captureData;
+  try{
+   const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows||[],availability:data.availability||[]})});
+   const captureData=await capture.json();
+   if(!capture.ok)throw new Error(captureData.error||"unknown Neon save error");
+   saved=captureData;
+  }catch(error){saveError=error.message;}
  }
  window.marketScanCache[league]=data;
- renderMarketScanLeague(league,data,saved);
- return {league,data,saved};
+ renderMarketScanLeague(league,data,saved,saveError);
+ return {league,data,saved,saveError};
 }
 async function runMarketScans(leagues){
  if(marketScanInFlight)return;
@@ -1207,7 +1209,8 @@ async function runMarketScans(leagues){
   const succeeded=results.filter(item=>item.status==="fulfilled");
   const failed=results.filter(item=>item.status==="rejected");
   const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);
-  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);\n  const saveErrors=succeeded.filter(item=>item.value.saveError).map(item=>item.value.league.toUpperCase()+": "+item.value.saveError);
+  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);
+  const saveErrors=succeeded.filter(item=>item.value.saveError).map(item=>item.value.league.toUpperCase()+": "+item.value.saveError);
   const requests=succeeded.map(item=>{
    const q=item.value.data.quota||{};
    return item.value.league.toUpperCase()+" "+(q.dailyRemaining??"quota n/a")+" requests remaining";
@@ -1229,7 +1232,8 @@ async function loadMarketResearchStatus(){
   $("marketStoredSnapshots").textContent=Number(s.snapshots||0).toLocaleString();
   $("marketStoredGames").textContent=Number(s.games||0).toLocaleString();
   $("marketNCAACount").textContent=Number(s.ncaa_snapshots||0).toLocaleString();
-  $("marketNBACount").textContent=Number(s.nba_snapshots||0).toLocaleString();\n  $("marketAvailabilityCount").textContent=Number(s.availability_checks||0).toLocaleString();
+  $("marketNBACount").textContent=Number(s.nba_snapshots||0).toLocaleString();
+  $("marketAvailabilityCount").textContent=Number(s.availability_checks||0).toLocaleString();
  }catch(error){
   $("marketScanStatus").textContent="Market scanner is ready, but Neon status could not be loaded: "+error.message;
  }
