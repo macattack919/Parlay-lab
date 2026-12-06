@@ -1139,7 +1139,103 @@ $('refreshOddsBoard').addEventListener('click',loadOdds);
 $('refreshOverBoard').addEventListener('click',loadOdds);
 
 
-const researchCheckpoints=[10,6,4,3,2];
+
+let marketScanInFlight=false;
+window.marketScanCache=window.marketScanCache||{};
+function marketAmerican(price){
+ const n=Number(price);if(!Number.isFinite(n)||n===0)return "—";
+ return n>0?"+"+n:String(n);
+}
+function marketLabel(row){
+ const type=row.marketType==="player_prop"?(row.marketDescription||row.marketKey):row.marketType==="team_total"?"Team total":"Game total";
+ return type+(row.subject?" · "+row.subject:"");
+}
+function renderMarketScanLeague(league,data,saveResult){
+ const prefix=league==="ncaa"?"ncaa":"nba";
+ const target=$(prefix+"ScanResults"),meta=$(prefix+"ScanMeta");
+ if(!target||!meta)return;
+ const comparison=data||{};
+ const arb=comparison.arbitrageCandidates||[];
+ const prices=comparison.priceDiscrepancies||[];
+ const lines=comparison.lineMismatches||[];
+ const rows=comparison.rows||[];
+ meta.textContent=(comparison.eventCount??0)+" events · "+rows.length+" outcomes · "+new Date(comparison.updated||Date.now()).toLocaleTimeString();
+ const cards=[];
+ if(arb.length){
+  cards.push('<div class="market-scan-section-title">POTENTIAL SAME-LINE ARBITRAGE · '+arb.length+'</div>');
+  cards.push(...arb.slice(0,8).map(item=>{
+   const roi=item.combinedProbability>0?(1/item.combinedProbability-1)*100:0;
+   return '<div class="market-scan-card"><span class="market-scan-pill arb">ARBITRAGE CANDIDATE</span><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · Line '+esc(item.line)+'<br>OVER '+esc(item.over.bookmakerTitle)+' '+marketAmerican(item.over.price)+' · UNDER '+esc(item.under.bookmakerTitle)+' '+marketAmerican(item.under.price)+'<br>Combined implied probability '+(item.combinedProbability*100).toFixed(2)+'% · Theoretical return '+roi.toFixed(2)+'% before limits, execution and settlement risk</div></div>';
+  }));
+ }else cards.push('<div class="market-scan-card"><span class="market-scan-pill">NO ARBITRAGE FOUND</span><div class="market-scan-detail">No same-line cross-book pair currently has combined implied probability below 100%.</div></div>');
+ if(prices.length){
+  cards.push('<div class="market-scan-section-title">PRICE DISCREPANCIES · '+prices.length+'</div>');
+  cards.push(...prices.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+' '+esc(item.line)+'<br>'+esc(item.books[0].bookmakerTitle)+' '+marketAmerican(item.books[0].price)+' vs '+esc(item.books[1].bookmakerTitle)+' '+marketAmerican(item.books[1].price)+' · '+item.priceDifference+' American-odds points apart</div></div>'));
+ }
+ if(lines.length){
+  cards.push('<div class="market-scan-section-title">LINE DISCREPANCIES · '+lines.length+'</div>');
+  cards.push(...lines.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+'<br>FanDuel '+esc(item.fanduelLine)+' vs DraftKings '+esc(item.draftkingsLine)+' · '+esc(item.difference)+' point difference</div></div>'));
+ }
+ const saveText=saveResult?saveResult.inserted+" new Neon snapshots saved": "Neon save not confirmed";
+ cards.push('<div class="sub" style="margin-top:7px">Books: '+esc((comparison.books||[]).join(" / ")||"No supported books")+' · '+esc(saveText)+'</div>');
+ target.innerHTML=cards.join("");
+}
+async function runMarketScanOne(league){
+ const response=await fetch("/api/market-scan?league="+encodeURIComponent(league)+"&_ts="+Date.now(),{cache:"no-store"});
+ const data=await response.json();
+ if(!response.ok)throw new Error((league.toUpperCase()+": ")+(data.error||"Market scan failed"));
+ let saved={inserted:0,received:0};
+ if(Array.isArray(data.rows)&&data.rows.length){
+  const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows})});
+  const captureData=await capture.json();
+  if(!capture.ok)throw new Error(league.toUpperCase()+" scan succeeded but Neon save failed: "+(captureData.error||"unknown error"));
+  saved=captureData;
+ }
+ window.marketScanCache[league]=data;
+ renderMarketScanLeague(league,data,saved);
+ return {league,data,saved};
+}
+async function runMarketScans(leagues){
+ if(marketScanInFlight)return;
+ marketScanInFlight=true;
+ ["scanNCAA","scanNBA","scanBoth"].forEach(id=>{if($(id))$(id).disabled=true;});
+ $("marketScanStatus").textContent="Requesting "+leagues.map(x=>x.toUpperCase()).join(" and ")+" odds from PropLine…";
+ try{
+  const results=await Promise.allSettled(leagues.map(runMarketScanOne));
+  const succeeded=results.filter(item=>item.status==="fulfilled");
+  const failed=results.filter(item=>item.status==="rejected");
+  const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);
+  const requests=succeeded.map(item=>{
+   const q=item.value.data.quota||{};
+   return item.value.league.toUpperCase()+" "+(q.dailyRemaining??"quota n/a")+" requests remaining";
+  });
+  $("marketScanStatus").textContent=succeeded.length+" of "+leagues.length+" league scans completed · "+saved+" new Neon snapshots saved"+(requests.length?" · "+requests.join(" · "):"")+(failed.length?" · "+failed.map(item=>item.reason.message).join(" | "):"");
+ }catch(error){
+  $("marketScanStatus").textContent="Market scan failed: "+error.message;
+ }finally{
+  marketScanInFlight=false;
+  ["scanNCAA","scanNBA","scanBoth"].forEach(id=>{if($(id))$(id).disabled=false;});
+  loadMarketResearchStatus();
+ }
+}
+async function loadMarketResearchStatus(){
+ try{
+  const response=await fetch("/api/research/market-status?_ts="+Date.now(),{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Status unavailable");
+  const s=data.status||{};
+  $("marketStoredSnapshots").textContent=Number(s.snapshots||0).toLocaleString();
+  $("marketStoredGames").textContent=Number(s.games||0).toLocaleString();
+  $("marketNCAACount").textContent=Number(s.ncaa_snapshots||0).toLocaleString();
+  $("marketNBACount").textContent=Number(s.nba_snapshots||0).toLocaleString();
+ }catch(error){
+  $("marketScanStatus").textContent="Market scanner is ready, but Neon status could not be loaded: "+error.message;
+ }
+}
+$("scanNCAA")?.addEventListener("click",()=>runMarketScans(["ncaa"]));
+$("scanNBA")?.addEventListener("click",()=>runMarketScans(["nba"]));
+$("scanBoth")?.addEventListener("click",()=>runMarketScans(["ncaa","nba"]));
+document.querySelector('nav .nav[data-view="research"]')?.addEventListener("click",loadMarketResearchStatus);
+\nconst researchCheckpoints=[10,6,4,3,2];
 let researchCaptureInFlight=false,researchGradeInFlight=false,researchStatsInFlight=false;
 function researchNumber(value){const n=Number(value);return value===null||value===undefined||value===""||!Number.isFinite(n)?null:n;}
 function researchTeamKey(value){return cleanTeamName(String(value||"")).toLowerCase().replace(/[^a-z0-9]/g,"");}
