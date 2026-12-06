@@ -1186,7 +1186,7 @@ async function runMarketScanOne(league){
  if(!response.ok)throw new Error((league.toUpperCase()+": ")+(data.error||"Market scan failed"));
  let saved={inserted:0,received:0};
  if(Array.isArray(data.rows)&&data.rows.length){
-  const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows})});
+  const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows,availability:data.availability||[]})});
   const captureData=await capture.json();
   if(!capture.ok)throw new Error(league.toUpperCase()+" scan succeeded but Neon save failed: "+(captureData.error||"unknown error"));
   saved=captureData;
@@ -1204,12 +1204,12 @@ async function runMarketScans(leagues){
   const results=await Promise.allSettled(leagues.map(runMarketScanOne));
   const succeeded=results.filter(item=>item.status==="fulfilled");
   const failed=results.filter(item=>item.status==="rejected");
-  const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);
+  const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);\n  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);
   const requests=succeeded.map(item=>{
    const q=item.value.data.quota||{};
    return item.value.league.toUpperCase()+" "+(q.dailyRemaining??"quota n/a")+" requests remaining";
   });
-  $("marketScanStatus").textContent=succeeded.length+" of "+leagues.length+" league scans completed · "+saved+" new Neon snapshots saved"+(requests.length?" · "+requests.join(" · "):"")+(failed.length?" · "+failed.map(item=>item.reason.message).join(" | "):"");
+  $("marketScanStatus").textContent=succeeded.length+" of "+leagues.length+" league scans completed · "+saved+" new Neon snapshots saved · "+availability+" availability checks saved"+(requests.length?" · "+requests.join(" · "):"")+(failed.length?" · "+failed.map(item=>item.reason.message).join(" | "):"");
  }catch(error){
   $("marketScanStatus").textContent="Market scan failed: "+error.message;
  }finally{
