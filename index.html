@@ -379,12 +379,7 @@ async function settleFinishedPaperGames(scoreboardGames=[]){
   }catch(error){paperSettledEventIds.delete(String(game.id));$("paperEngineStatus").textContent="Automatic settlement waiting: "+error.message;}
  }
 }
-async function loadGames(){
- $('feedStatus').textContent="Refreshing ESPN scoreboard…";$('refresh').disabled=true;
- try{const r=await fetch('/api/scores?league=ncaa',{cache:'no-store'});if(!r.ok)throw new Error("Scoreboard request returned "+r.status);const d=await r.json();games=d.games||[];oddsScoreGames=games;settleFinishedPaperGames(games);renderGames();gradeSignalHistory(games);gradeResearchResults(games);$('feedStatus').textContent="ESPN scoreboard · Source response "+new Date(d.updated||Date.now()).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString();$('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Source '+new Date(d.updated||Date.now()).toLocaleTimeString()+' · Checked '+new Date().toLocaleTimeString();if(window.latestOddsData)renderOdds(window.latestOddsData);return true;}
- catch(e){$('feedStatus').textContent="Scoreboard unavailable: "+e.message;$('games').innerHTML='<div class="empty">Could not load the ESPN scoreboard. The parlay calculator remains available.</div>';return false}
- finally{$('refresh').disabled=false}
-}
+async function loadGames(){return runRefreshCycle({forceAll:true});}
 $('refresh').addEventListener('click',loadGames);
 function fmtOdds(price){if(price===null||price===undefined)return "—";return Number(price)>0?"+"+price:String(price)}
 function renderOpportunityGroup(targetId,picks,emptyText){
@@ -1126,82 +1121,131 @@ async function loadPaperStatus(){
   renderPaperStatus(data.status||{},data.bets||[]);
  }catch(error){$("paperEngineStatus").textContent="Paper ledger not connected yet: "+error.message;}
 }
-async function loadLive() {
- $('liveStatus').textContent = 'Refreshing ESPN game state and GFI projections…';
- $('refreshLive').disabled = true;
- try {
-  const response = await fetch('/api/live?_ts=' + Date.now(), { cache: 'no-store' });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || ('Request failed ' + response.status));
-  window.latestLiveData=data;
-  renderLiveGames(data);
-  renderMarginLab(data);
-  evaluateSignalBoard(data);
-  maybeRunPaperEngine(data);
-  if(window.latestOddsData)renderOdds(window.latestOddsData);
-  $('liveStatus').textContent += ' · Checked ' + new Date().toLocaleTimeString();
-  return true;
- } catch (error) {
-  $('liveStatus').textContent = 'Live intelligence unavailable: ' + error.message;
-  $('liveGamesList').innerHTML = '<div class="empty">Could not load live game details. ' + esc(error.message) + '</div>';
-  return false;
- } finally { liveRefreshInFlight = false; $('refreshLive').disabled = false; }
+let refreshCycleInFlight=false;
+let forceRefreshPending=false;
+let refreshCycleNumber=0;
+let lastScoresRefreshAt=0;
+let lastOddsRefreshAt=0;
+const SCORES_REFRESH_MS=30000;
+const ODDS_REFRESH_MS=120000;
+function setRefreshControls(busy){
+ ["refresh","refreshLive","refreshOddsBoard","refreshOverBoard","floatingRefresh"].forEach(id=>{const node=$(id);if(node)node.disabled=busy;});
+ const floating=$("floatingRefresh");
+ if(floating){floating.dataset.refreshing=busy?"true":"false";$("floatingRefreshLabel").textContent=busy?"Refreshing synchronized data…":"Refresh all data";}
 }
-$('refreshLive').addEventListener('click', loadLive);
-async function refreshAllData(){
- const button=$('floatingRefresh');
- if(button.dataset.refreshing==="true")return;
- button.dataset.refreshing="true";button.disabled=true;
- $('floatingRefreshLabel').textContent="Refreshing all data…";
- const started=Date.now();
- let summary="Refresh finished.";
+async function fetchRefreshJson(url,options={}){
+ const response=await fetch(url,{cache:"no-store",...options});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
+ return data;
+}
+async function runRefreshCycle({forceAll=false}={}){
+ if(refreshCycleInFlight){if(forceAll)forceRefreshPending=true;return false;}
+ refreshCycleInFlight=true;
+ setRefreshControls(true);
+ const cycleStartedAt=Date.now();
+ const cycleId=++refreshCycleNumber;
+ const fetchScores=forceAll||!lastScoresRefreshAt||cycleStartedAt-lastScoresRefreshAt>=SCORES_REFRESH_MS;
+ const fetchOdds=forceAll||!lastOddsRefreshAt||cycleStartedAt-lastOddsRefreshAt>=ODDS_REFRESH_MS;
+ $("feedStatus").textContent="Syncing scoreboard, live projections and sportsbook markets…";
+ $("liveStatus").textContent="Syncing live game state and GFI projections…";
+ if(fetchOdds){$("oddsStatus").textContent="Syncing FanDuel / DraftKings markets…";$("overOddsStatus").textContent=$("oddsStatus").textContent;}
+ const jobs=[
+  fetchRefreshJson("/api/live?_ts="+cycleStartedAt),
+  fetchScores?fetchRefreshJson("/api/scores?league=ncaa&_ts="+cycleStartedAt):Promise.resolve(null),
+  fetchOdds?fetchRefreshJson("/api/odds?_ts="+cycleStartedAt,{headers:{"Cache-Control":"no-cache"}}):Promise.resolve(null)
+ ];
+ let results=[];
+ let completedAt=Date.now();
+ let summary="";
  try{
-  const tasks=await Promise.allSettled([
-   Promise.resolve().then(()=>loadGames()),
-   Promise.resolve().then(()=>loadLive()),
-   Promise.resolve().then(()=>loadOdds())
-  ]);
-  const failed=tasks.filter(result=>result.status==="rejected"||result.value===false).length;
-  summary=(failed?"Refresh finished with "+failed+" source error(s).":"All three sources checked.")+" · Finished "+new Date().toLocaleTimeString()+" · "+((Date.now()-started)/1000).toFixed(1)+"s";
+  results=await Promise.allSettled(jobs);
+  const [liveResult,scoresResult,oddsResult]=results;
+  const errors=[];
+  if(liveResult.status==="fulfilled"){
+   window.latestLiveData=liveResult.value;
+  }else{
+   errors.push("Live: "+liveResult.reason.message);
+   $("liveStatus").textContent="Live feed refresh failed; retaining last successful snapshot. "+liveResult.reason.message;
+  }
+  if(fetchScores&&scoresResult.status==="fulfilled"){
+   const data=scoresResult.value;
+   games=data.games||[];oddsScoreGames=games;lastScoresRefreshAt=Date.now();
+   settleFinishedPaperGames(games);gradeSignalHistory(games);gradeResearchResults(games);
+  }else if(fetchScores&&scoresResult.status==="rejected"){
+   errors.push("Scoreboard: "+scoresResult.reason.message);
+   $("feedStatus").textContent="Scoreboard refresh failed; retaining last successful snapshot. "+scoresResult.reason.message;
+  }
+  if(fetchOdds&&oddsResult.status==="fulfilled"){
+   const data=oddsResult.value;
+   window.latestOddsData=data;lastOddsRefreshAt=Date.now();
+   const receivedAt=Date.now();
+   captureFeedMonitor(data,receivedAt-cycleStartedAt,receivedAt);
+   captureOddsMovementSnapshots(data);
+   captureAlternateTotalClosures(data);
+  }else if(fetchOdds&&oddsResult.status==="rejected"){
+   errors.push("Odds: "+oddsResult.reason.message);
+   $("oddsStatus").textContent="Odds refresh failed; retaining last successful markets. "+oddsResult.reason.message;
+   $("overOddsStatus").textContent=$("oddsStatus").textContent;
+  }
+  completedAt=Date.now();
+  if(fetchScores&&scoresResult.status==="fulfilled"){
+   renderGames();
+   const sourceTime=new Date(scoresResult.value.updated||completedAt).toLocaleTimeString();
+   $("oddsScoreStatus").textContent="ESPN scores · "+oddsScoreGames.filter(game=>game.state==="in").length+" live · Source "+sourceTime;
+  }
+  if(window.latestLiveData){
+   renderLiveGames(window.latestLiveData);
+   renderMarginLab(window.latestLiveData);
+   evaluateSignalBoard(window.latestLiveData);
+  }
+  // Render the odds boards only after the latest score, live-model and odds
+  // payloads have all been committed, so both boards share one data snapshot.
+  if(window.latestOddsData)renderOdds(window.latestOddsData);
+  if(window.latestLiveData&&window.latestOddsData){
+   maybeRunPaperEngine(window.latestLiveData);
+   captureResearchSnapshots();
+  }
+  const syncTime=new Date(completedAt).toLocaleTimeString();
+  const syncLabel="Sync #"+cycleId+" · "+syncTime;
+  if(window.latestLiveData){
+   $("liveStatus").textContent="ESPN + GFI · Source "+new Date(window.latestLiveData.updated||completedAt).toLocaleTimeString()+" · "+syncLabel+(errors.some(error=>error.startsWith("Live:"))?" · LAST GOOD DATA":"");
+  }
+  if(window.latestOddsData){
+   const quota=window.latestOddsData.dailyRemaining?(" · "+window.latestOddsData.dailyRemaining+" requests remaining today"):"";
+   $("oddsStatus").textContent="PropLine · Source "+new Date(window.latestOddsData.updated||completedAt).toLocaleTimeString()+" · "+syncLabel+quota+(errors.some(error=>error.startsWith("Odds:"))?" · LAST GOOD DATA":"");
+   $("overOddsStatus").textContent=$("oddsStatus").textContent;
+  }
+  if(fetchScores&&scoresResult.status==="fulfilled"){
+   $("feedStatus").textContent="ESPN scoreboard · Source "+new Date(scoresResult.value.updated||completedAt).toLocaleTimeString()+" · "+syncLabel;
+   $("oddsScoreStatus").textContent+=" · "+syncLabel;
+  }else if(!fetchScores){
+   $("feedStatus").textContent="ESPN scoreboard · Last source "+(games.length?"available":"not yet available")+" · "+syncLabel;
+  }
+  summary=(errors.length?errors.length+" feed error(s); last good data retained.":"All requested feeds synchronized.")+" · "+syncLabel+" · "+((completedAt-cycleStartedAt)/1000).toFixed(1)+"s";
+  $("feedStatus").textContent=summary;
+  return errors.length===0;
  }catch(error){
-  summary="Refresh encountered an error: "+error.message;
+  summary="Refresh cycle failed: "+error.message;
+  $("feedStatus").textContent=summary;
+  return false;
  }finally{
-  button.dataset.refreshing="false";
-  button.disabled=false;
-  $('floatingRefreshLabel').textContent="Refresh all data";
-  $('feedStatus').textContent=summary;
+  refreshCycleInFlight=false;
+  setRefreshControls(false);
+  if(forceRefreshPending){
+   forceRefreshPending=false;
+   Promise.resolve().then(()=>runRefreshCycle({forceAll:true}));
+  }
  }
 }
-$('floatingRefresh').addEventListener('click',refreshAllData);
-setInterval(() => { if (!document.hidden) loadLive(); }, 15000);
-
-async function loadOdds(){
- const feedRequestStarted=Date.now();
- $('oddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('overOddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('refreshOddsBoard').disabled=true;$('refreshOverBoard').disabled=true;
- try{
-  const response=await fetch('/api/odds?_ts='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
-  window.latestOddsData=data;
-  if(window.latestLiveData)maybeRunPaperEngine(window.latestLiveData);
-  const feedReceivedAt=Date.now();
-  captureFeedMonitor(data,feedReceivedAt-feedRequestStarted,feedReceivedAt);
-  renderOdds(data);
-  renderGames();
-  if(window.latestLiveData){renderLiveGames(window.latestLiveData);renderMarginLab(window.latestLiveData);}
-  captureOddsMovementSnapshots(data);
-  captureAlternateTotalClosures(data);
-  const quota=data.dailyRemaining?(" · "+data.dailyRemaining+" API requests remaining today"):"";
-  $('oddsStatus').textContent="PropLine · Source response "+new Date(data.updated).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString()+quota;$('overOddsStatus').textContent=$('oddsStatus').textContent;
-  return true;
- }catch(error){
-  $('oddsStatus').textContent="Odds feed unavailable: "+error.message;
-  $('underGamesList').innerHTML='<div class="empty">Odds feed or board rendering error: '+esc(error.message)+'. Try refreshing; if it continues, report this message.</div>';$('overGamesList').innerHTML=$('underGamesList').innerHTML;$('overOddsStatus').textContent=$('oddsStatus').textContent;
-  return false;
- }finally{$('refreshOddsBoard').disabled=false;$('refreshOverBoard').disabled=false}
-}
-$('refreshOddsBoard').addEventListener('click',loadOdds);
-$('refreshOverBoard').addEventListener('click',loadOdds);
+async function loadLive(){return runRefreshCycle({forceAll:true});}
+async function refreshAllData(){return runRefreshCycle({forceAll:true});}
+async function loadOdds(){return runRefreshCycle({forceAll:true});}
+$("refreshLive").addEventListener("click",loadLive);
+$("floatingRefresh").addEventListener("click",refreshAllData);
+$("refreshOddsBoard").addEventListener("click",loadOdds);
+$("refreshOverBoard").addEventListener("click",loadOdds);
+setInterval(()=>{if(!document.hidden)runRefreshCycle();},15000);
 
 
 
@@ -1382,6 +1426,6 @@ $("refreshModelResearch")?.addEventListener("click",loadModelResearch);
 document.querySelector('nav .nav[data-view="modelresearch"]')?.addEventListener("click",loadModelResearch);
 setInterval(()=>{if(!document.hidden&&$("page-modelresearch")?.classList.contains("active"))loadModelResearch();},60000);
 
-renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);loadModelResearch();loadPaperStatus();setInterval(()=>{if(!document.hidden)loadOdds()},120000);setInterval(()=>{if(!document.hidden)loadPaperStatus()},60000);
+renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();runRefreshCycle({forceAll:true});loadModelResearch();loadPaperStatus();setInterval(()=>{if(!document.hidden)loadPaperStatus()},60000);
 </script>
 </body></html>
