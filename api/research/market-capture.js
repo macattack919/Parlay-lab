@@ -6,7 +6,7 @@ const allowedMarkets = new Set(["totals", "player_points", "player_rebounds", "p
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
   try {
-    const incoming = Array.isArray(req.body?.snapshots) ? req.body.snapshots.slice(0, 500) : [];
+    const incoming = Array.isArray(req.body?.snapshots) ? req.body.snapshots.slice(0, 2500) : [];
     const availabilityIncoming = Array.isArray(req.body?.availability) ? req.body.availability.slice(0, 5000) : [];
     const snapshots = incoming.filter(item =>
       item &&
