@@ -47,8 +47,8 @@ test("comparison identifies price discrepancies and only exact-line arbitrage", 
     id: "game-2", home_team: "Home", away_team: "Away",
     bookmakers: [
       { key: "fanduel", markets: [{ key: "totals", outcomes: [
-        { name: "Over", point: 150.5, price: 120 },
-        { name: "Under", point: 150.5, price: 110 }
+        { name: "Over", point: 150.5, price: 140 },
+        { name: "Under", point: 150.5, price: 130 }
       ]}]},
       { key: "draftkings", markets: [{ key: "totals", outcomes: [
         { name: "Over", point: 150.5, price: 125 },
@@ -58,7 +58,7 @@ test("comparison identifies price discrepancies and only exact-line arbitrage", 
   }], "nba");
   const result = compareMarketRows(rows);
   assert.ok(result.priceDiscrepancies.length >= 2);
-  assert.equal(result.arbitrageCandidates.length, 4);
+  assert.equal(result.arbitrageCandidates.length, 2);
   assert.equal(result.lineMismatches.length, 0);
 });
 
