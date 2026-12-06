@@ -1,10 +1,12 @@
 import { evaluatePaperCandidates } from "../../lib/paper-betting-engine.js";
+import { normalizeOddsEvents } from "../../lib/market-intelligence.js";
 import { insertPaperBets, getPaperBetStatus } from "../../lib/paper-betting-db.js";
 export default async function handler(req,res) {
   if(req.method!=="POST") return res.status(405).json({error:"Use POST."});
   try {
     const games=Array.isArray(req.body?.games)?req.body.games.slice(0,100):[];
-    const markets=Array.isArray(req.body?.markets)?req.body.markets.slice(0,2000):[];
+    const markets=Array.isArray(req.body?.markets)?req.body.markets.slice(0,2000):
+      normalizeOddsEvents(Array.isArray(req.body?.oddsEvents)?req.body.oddsEvents:[],"ncaa").slice(0,2000);
     const config=req.body?.config&&typeof req.body.config==="object"?req.body.config:{};
     const evaluation=evaluatePaperCandidates({games,markets,config});
     const stake=Number(config.stakeUnits)>0?Math.min(5,Number(config.stakeUnits)):1;
