@@ -18,13 +18,15 @@ jobs:
           node --check api/details.js
           node --check api/live.js
           node --check api/market-scan.js
-          node --check api/research/market-capture.js
-          node --check api/research/market-status.js
+          node --check api/paper-router.js
+          node --check api/research-router.js
           node --check lib/total-model.js
           node --check lib/live-context.js
           node --check lib/live-signals.js
           node --check lib/market-intelligence.js
           node --check lib/market-research-db.js
+          node --check lib/paper-routes.js
+          node --check lib/research-routes.js
       - name: Check dashboard JavaScript syntax
         run: |
           node <<'NODE'
