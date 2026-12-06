@@ -1160,6 +1160,7 @@ function renderMarketScanLeague(league,data,saveResult,saveError){
  const arb=comparison.arbitrageCandidates||[];
  const prices=comparison.priceDiscrepancies||[];
  const lines=comparison.lineMismatches||[];
+ const stale=comparison.staleLiveQuotes||[];
  const rows=comparison.rows||[];
  meta.textContent=(comparison.eventCount??0)+" events · "+rows.length+" outcomes · "+new Date(comparison.updated||Date.now()).toLocaleTimeString();
  const cards=[];
