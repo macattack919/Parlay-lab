@@ -33,7 +33,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
 .market-scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .market-scan-league{min-width:0;background:#091727;border:1px solid #263e58;border-radius:12px;padding:12px}
 .market-scan-league h3{font-size:13px;margin:0}
-.market-scan-metrics{margin:12px 0!important}
+.market-scan-metrics{margin:12px 0!important;grid-template-columns:repeat(5,1fr)}
 .market-scan-card{background:#0b1b2c;border:1px solid #29445e;border-radius:10px;padding:10px}
 .market-scan-card .market-scan-title{font-weight:850;font-size:11px}
 .market-scan-card .market-scan-detail{color:var(--muted);font-size:10px;margin-top:5px;line-height:1.45}
@@ -177,6 +177,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
     <div class="metric"><label>GAMES CAPTURED</label><strong id="marketStoredGames">0</strong><small>Across NCAA and NBA</small></div>
     <div class="metric"><label>NCAA OBSERVATIONS</label><strong id="marketNCAACount">0</strong><small>Saved odds rows</small></div>
     <div class="metric"><label>NBA OBSERVATIONS</label><strong id="marketNBACount">0</strong><small>Saved odds rows</small></div>
+    <div class="metric"><label>AVAILABILITY CHECKS</label><strong id="marketAvailabilityCount">0</strong><small>Missing ≠ confirmed closed</small></div>
    </div>
    <div class="market-scan-grid">
     <section class="market-scan-league">
@@ -1151,7 +1152,7 @@ function marketLabel(row){
  const type=row.marketType==="player_prop"?(row.marketDescription||row.marketKey):row.marketType==="team_total"?"Team total":"Game total";
  return type+(row.subject?" · "+row.subject:"");
 }
-function renderMarketScanLeague(league,data,saveResult){
+function renderMarketScanLeague(league,data,saveResult,saveError){
  const prefix=league==="ncaa"?"ncaa":"nba";
  const target=$(prefix+"ScanResults"),meta=$(prefix+"ScanMeta");
  if(!target||!meta)return;
@@ -1177,7 +1178,7 @@ function renderMarketScanLeague(league,data,saveResult){
   cards.push('<div class="market-scan-section-title">LINE DISCREPANCIES · '+lines.length+'</div>');
   cards.push(...lines.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+'<br>FanDuel '+esc(item.fanduelLine)+' vs DraftKings '+esc(item.draftkingsLine)+' · '+esc(item.difference)+' point difference</div></div>'));
  }
- const saveText=saveResult?saveResult.inserted+" new Neon snapshots saved": "Neon save not confirmed";
+ const saveText=saveError?"Neon save failed: "+saveError:saveResult?saveResult.inserted+" new Neon snapshots saved":"Neon save not confirmed";
  cards.push('<div class="sub" style="margin-top:7px">Books: '+esc((comparison.books||[]).join(" / ")||"No supported books")+' · '+esc(saveText)+'</div>');
  target.innerHTML=cards.join("");
 }
@@ -1206,12 +1207,12 @@ async function runMarketScans(leagues){
   const succeeded=results.filter(item=>item.status==="fulfilled");
   const failed=results.filter(item=>item.status==="rejected");
   const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);
-  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);
+  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);\n  const saveErrors=succeeded.filter(item=>item.value.saveError).map(item=>item.value.league.toUpperCase()+": "+item.value.saveError);
   const requests=succeeded.map(item=>{
    const q=item.value.data.quota||{};
    return item.value.league.toUpperCase()+" "+(q.dailyRemaining??"quota n/a")+" requests remaining";
   });
-  $("marketScanStatus").textContent=succeeded.length+" of "+leagues.length+" league scans completed · "+saved+" new Neon snapshots saved · "+availability+" availability checks saved"+(requests.length?" · "+requests.join(" · "):"")+(failed.length?" · "+failed.map(item=>item.reason.message).join(" | "):"");
+  $("marketScanStatus").textContent=succeeded.length+" of "+leagues.length+" league scans completed · "+saved+" new Neon snapshots saved · "+availability+" availability checks saved"+(saveErrors.length?" · Neon warning: "+saveErrors.join(" | "):"")+(requests.length?" · "+requests.join(" · "):"")+(failed.length?" · "+failed.map(item=>item.reason.message).join(" | "):"");
  }catch(error){
   $("marketScanStatus").textContent="Market scan failed: "+error.message;
  }finally{
@@ -1228,7 +1229,7 @@ async function loadMarketResearchStatus(){
   $("marketStoredSnapshots").textContent=Number(s.snapshots||0).toLocaleString();
   $("marketStoredGames").textContent=Number(s.games||0).toLocaleString();
   $("marketNCAACount").textContent=Number(s.ncaa_snapshots||0).toLocaleString();
-  $("marketNBACount").textContent=Number(s.nba_snapshots||0).toLocaleString();
+  $("marketNBACount").textContent=Number(s.nba_snapshots||0).toLocaleString();\n  $("marketAvailabilityCount").textContent=Number(s.availability_checks||0).toLocaleString();
  }catch(error){
   $("marketScanStatus").textContent="Market scanner is ready, but Neon status could not be loaded: "+error.message;
  }
