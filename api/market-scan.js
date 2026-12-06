@@ -4,12 +4,18 @@ const BOOKMAKERS = "fanduel,draftkings";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Use GET." });
+  const league = String(req.query?.league || "nba").toLowerCase();
+  if (!["nba", "ncaa"].includes(league)) {
+    return res.status(400).json({ error: "league must be nba or ncaa." });
+  }
   const apiKey = process.env.PROPLINE_API_KEY;
   if (!apiKey) return res.status(503).json({ error: "PropLine is not configured. Add PROPLINE_API_KEY in Vercel Environment Variables." });
 
   try {
-    const url = new URL("https://api.prop-line.com/v1/sports/basketball_nba/odds");
-    url.searchParams.set("markets", NBA_MARKETS.join(","));
+    const sportKey = league === "nba" ? "basketball_nba" : "basketball_ncaab";
+    const markets = league === "nba" ? NBA_MARKETS.join(",") : "totals";
+    const url = new URL(`https://api.prop-line.com/v1/sports/${sportKey}/odds`);
+    url.searchParams.set("markets", markets);
     url.searchParams.set("bookmakers", BOOKMAKERS);
     url.searchParams.set("includeLinks", "true");
 
@@ -33,7 +39,7 @@ export default async function handler(req, res) {
     }
 
     const events = Array.isArray(body) ? body : (body.events || body.data || []);
-    const rows = normalizeOddsEvents(events, "nba");
+    const rows = normalizeOddsEvents(events, league);
     const comparison = compareMarketRows(rows);
     const books = [...new Set(rows.map(row => row.bookmaker))];
     const marketCounts = rows.reduce((counts, row) => {
@@ -46,8 +52,9 @@ export default async function handler(req, res) {
     res.setHeader("Vercel-CDN-Cache-Control", "no-store");
     return res.status(200).json({
       source: "PropLine",
-      league: "nba",
-      sportKey: "basketball_nba",
+      league,
+      sportKey,
+      requestedMarkets: markets.split(","),
       updated: new Date().toISOString(),
       eventCount: events.length,
       books,
