@@ -133,7 +133,7 @@ export default async function handler(req, res) {
         awayTimeouts: scoreboardStatus?.away?.timeouts?.remaining
       });
       return {
-        id, matchup: `${away.name} at ${home.name}`,
+        id, league: "ncaa", state: "in", matchup: `${away.name} at ${home.name}`,
         status: event.status?.type?.shortDetail || event.status?.type?.description || "LIVE",
         period, clock, home, away, updated: new Date().toISOString(),
         context, scoreboardStatus, projection, halfProjection, lateGameOverPotential,
