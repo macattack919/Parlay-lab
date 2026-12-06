@@ -1,7 +1,6 @@
 name: Validate Parlay Lab
 on:
   push:
-    branches: [main]
   pull_request:
 jobs:
   test:
