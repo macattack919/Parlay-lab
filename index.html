@@ -27,6 +27,21 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
 .watched-game{border-color:#58c8ed;box-shadow:0 0 0 1px #58c8ed44}
 .slate-time{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;border:1px solid #31516d;border-radius:9px;background:#091a2b;font-variant-numeric:tabular-nums}.slate-time strong{font-size:13px;color:#eaf6ff}.slate-time span{font-size:13px;font-weight:900;color:#7dd3fc;white-space:nowrap}.slate-time small{font-size:10px;color:var(--muted);text-align:right}@media(max-width:440px){.slate-time{align-items:flex-start;flex-direction:column;gap:3px}.slate-time small{text-align:left}}
 .quick-jump{position:sticky;top:var(--sticky-header-height,0px);z-index:8;background:#0b1b2c;border:1px solid #31516d;border-radius:11px;padding:9px 10px;margin:10px 0 12px;box-shadow:0 7px 18px #0005}.quick-jump-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;color:#9bdcff;font-size:10px;font-weight:950;letter-spacing:1.2px}.quick-jump-list{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-height:min(34vh,270px);overflow-y:auto;overscroll-behavior:contain}.quick-jump.compact .quick-jump-list{display:none}.quick-jump-toggle{border:1px solid #35516b;background:#10263b;color:#9bdcff;border-radius:7px;padding:5px 9px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap}.quick-jump-item{min-height:34px;width:max-content;max-width:100%}.quick-jump-item{display:flex;align-items:center;gap:7px;max-width:100%;border:1px solid #35516b;background:#10263b;color:#e6f3fc;border-radius:8px;padding:7px 9px;font:750 10px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}.quick-jump-item strong{color:#7dd3fc;white-space:nowrap}.quick-jump-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick-jump-empty{color:var(--muted);font-size:10px;padding:5px}.quick-jump-target{scroll-margin-top:calc(var(--sticky-header-height,0px) + 14px)}.quick-jump-highlight{animation:quickJumpPulse 1.6s ease-out}@keyframes quickJumpPulse{0%,35%{border-color:#67d5ff;box-shadow:0 0 0 3px #38bdf855,0 0 24px #38bdf855}100%{border-color:var(--line);box-shadow:none}}@media(max-width:440px){nav{gap:3px;padding-bottom:8px}.nav{padding:6px 8px;font-size:11px;letter-spacing:-.15px}}
+
+.market-scan-actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 4px}
+.market-scan-actions button:disabled{opacity:.55;cursor:wait}
+.market-scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.market-scan-league{min-width:0;background:#091727;border:1px solid #263e58;border-radius:12px;padding:12px}
+.market-scan-league h3{font-size:13px;margin:0}
+.market-scan-metrics{margin:12px 0!important;grid-template-columns:repeat(5,1fr)}
+.market-scan-card{background:#0b1b2c;border:1px solid #29445e;border-radius:10px;padding:10px}
+.market-scan-card .market-scan-title{font-weight:850;font-size:11px}
+.market-scan-card .market-scan-detail{color:var(--muted);font-size:10px;margin-top:5px;line-height:1.45}
+.market-scan-pill{display:inline-block;border:1px solid #41617a;border-radius:6px;padding:3px 6px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#9bdcff;margin-right:5px}
+.market-scan-pill.arb{color:#86efac;border-color:#34765b}
+.market-scan-section-title{font-size:10px;font-weight:900;letter-spacing:1px;color:#9bdcff;margin:13px 0 7px}
+@media(max-width:760px){.market-scan-grid{grid-template-columns:1fr}.market-scan-metrics{grid-template-columns:repeat(2,1fr)!important}}
+
 </style>
 </head>
 <body>
@@ -46,9 +61,7 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
   <div class="live-pill">NCAA MEN'S</div>
  </div>
  <nav>
-  <button class="nav active" data-view="live">Live Game</button>
-  <button class="nav" data-view="under">UNDER Board</button>
-  <button class="nav" data-view="over">OVER Board</button>
+  <button class="nav active" data-view="live">Live Intelligence</button>
   <button class="nav" data-view="slate">Today's Slate</button>
   <button class="nav" data-view="margin">Margin Lab</button>
   <button class="nav" data-view="research">Market Research</button>
@@ -85,10 +98,10 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
  </section>
  <section class="page active" id="page-live">
   <section class="panel">
-   <div class="panel-head"><div><div class="section-kicker">LIVE GAME INTELLIGENCE · GFI MODEL</div><h2>NCAA Live Projections</h2></div><button class="boost" id="refreshLive" type="button">↻ Refresh live games</button></div>
+   <div class="panel-head"><div><div class="section-kicker">LIVE GAME INTELLIGENCE · GFI MODEL</div><h2>Live Intelligence</h2></div><button class="boost" id="refreshLive" type="button">↻ Refresh live games</button></div>
    <div class="sub" id="liveStatus">Connecting to ESPN live game data…</div>
    <div class="signal-filters" id="liveSignalFilters" aria-label="Filter games by signal">
-    <button class="signal-filter active" type="button" data-filter="ALL">ALL <strong id="countAll">0</strong></button>
+    <button class="signal-filter active" type="button" data-filter="ALL">ALL GAMES <strong id="countAll">0</strong></button>
     <button class="signal-filter" type="button" data-filter="GREEN">OVER <strong id="countGreen">0</strong></button>
     <button class="signal-filter" type="button" data-filter="YELLOW">WATCH <strong id="countYellow">0</strong></button>
     <button class="signal-filter" type="button" data-filter="RED">UNDER <strong id="countRed">0</strong></button>
@@ -118,34 +131,54 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="quick-jump" id="marginQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="margin" aria-expanded="true">Minimize</button><span id="marginQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="marginQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="marginGames" style="margin-top:12px"><div class="empty">Waiting for live second-half games…</div></div>
   </section>
  </section>
- <section class="page" id="page-under">
-  <section class="panel" id="oddsBoard">
-   <div class="panel-head"><div><div class="section-kicker">UNDER OPPORTUNITIES · PROPLINE LIVE ODDS</div><h2>UNDER Board</h2></div><button class="boost" id="refreshOddsBoard" type="button">↻ Refresh lines</button></div>
-   <div class="sub" id="oddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
-   <div class="sub" id="oddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
-   <div class="signal-filters" aria-label="OVER and UNDER status summary">
-    <button class="signal-filter" type="button" data-filter="GREEN" data-go-view="over">OVER <strong id="oddsCountGreen">0</strong></button>
-    <button class="signal-filter active" type="button" data-filter="RED" data-go-view="under">UNDER <strong id="oddsCountRed">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="YELLOW" data-board-watch="under" aria-pressed="false">WATCH <strong id="oddsCountYellow">0</strong></button>
+   <section class="page" id="page-research">
+    <section class="panel">
+     <div class="panel-head"><div><div class="section-kicker">AUTOMATED · HYPOTHETICAL ONLY</div><h2>Paper Betting Engine</h2></div><span class="status">PROVISIONAL MODEL</span></div>
+     <div class="sub">The engine evaluates live NCAA totals automatically when fresh live data and odds are available. It records hypothetical positions in Neon, one entry per game, and never places real wagers. Current probability assumptions are provisional and not calibrated.</div>
+     <div class="metrics market-scan-metrics" style="margin-top:14px">
+      <div class="metric"><label>SETTLED WIN RATE</label><strong id="paperWinRate">—</strong><small id="paperRecord">No graded bets yet</small></div>
+      <div class="metric"><label>OPEN PAPER BETS</label><strong id="paperOpenBets">0</strong><small>Hypothetical positions</small></div>
+      <div class="metric"><label>NET UNITS</label><strong id="paperNetUnits">0.00</strong><small>Settled profit / loss</small></div>
+      <div class="metric"><label>SIMULATED BANKROLL</label><strong id="paperBankroll">100.00</strong><small>Starting balance: 100 units</small></div>
+      <div class="metric"><label>RETURN ON INVESTMENT</label><strong id="paperROI">—</strong><small>Net units ÷ settled stakes</small></div>
+     </div>
+     <div class="sub" id="paperEngineStatus" style="margin-top:10px">Waiting for live data and odds. Paper entries are disabled until a qualifying signal appears.</div>
+     <div id="paperRecentBets" class="games" style="margin-top:10px"><div class="empty">No hypothetical bets have been recorded.</div></div>
+    </section>
+  <section class="panel market-scanner-panel">
+   <div class="panel-head">
+    <div><div class="section-kicker">PHASE 1 · CROSS-BOOK MARKET SCANNER</div><h2>FanDuel / DraftKings Market Intelligence</h2></div>
+    <span class="status">RESEARCH ONLY</span>
    </div>
-   <div class="quick-jump" id="underQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="under" aria-expanded="true">Minimize</button><span id="underQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="underQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="underGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
-  </section>
- </section>
- <section class="page" id="page-over">
-  <section class="panel" id="overBoard">
-   <div class="panel-head"><div><div class="section-kicker">OVER OPPORTUNITIES · PROPLINE LIVE ODDS</div><h2>OVER Board</h2></div><button class="boost" id="refreshOverBoard" type="button">↻ Refresh lines</button></div>
-   <div class="sub" id="overOddsStatus">Available markets returned by PropLine, grouped by game and sportsbook.</div>
-   <div class="sub" id="overOddsScoreStatus" style="margin-top:6px">Live scores from ESPN · Combined score refreshes every 30 seconds.</div>
-   <div class="signal-filters" aria-label="OVER and UNDER status summary">
-    <button class="signal-filter active" type="button" data-filter="GREEN" data-go-view="over">OVER <strong id="overOddsCountGreen">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="RED" data-go-view="under">UNDER <strong id="overOddsCountRed">0</strong></button>
-    <button class="signal-filter" type="button" data-filter="YELLOW" data-board-watch="over" aria-pressed="false">WATCH <strong id="overOddsCountYellow">0</strong></button>
+   <div class="sub">Compare identical markets, detect line and price disagreements, flag mathematically valid same-line arbitrage candidates, and save each observation to Neon. A discrepancy is not automatically a betting edge.</div>
+   <div class="market-scan-actions">
+    <button class="boost" id="scanNCAA" type="button">Scan NCAA Men's</button>
+    <button class="boost" id="scanNBA" type="button">Scan NBA</button>
+    <button class="boost active" id="scanBoth" type="button">Scan Both Leagues</button>
    </div>
-   <div class="quick-jump" id="overQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="over" aria-expanded="true">Minimize</button><span id="overQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="overQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="overGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
+   <div class="sub" id="marketScanStatus" style="margin:10px 0">Ready. Scans run only when requested to conserve PropLine API requests.</div>
+   <div class="metrics market-scan-metrics">
+    <div class="metric"><label>NEON SNAPSHOTS</label><strong id="marketStoredSnapshots">0</strong><small>Persistent market observations</small></div>
+    <div class="metric"><label>GAMES CAPTURED</label><strong id="marketStoredGames">0</strong><small>Across NCAA and NBA</small></div>
+    <div class="metric"><label>NCAA OBSERVATIONS</label><strong id="marketNCAACount">0</strong><small>Saved odds rows</small></div>
+    <div class="metric"><label>NBA OBSERVATIONS</label><strong id="marketNBACount">0</strong><small>Saved odds rows</small></div>
+    <div class="metric"><label>AVAILABILITY CHECKS</label><strong id="marketAvailabilityCount">0</strong><small>Missing ≠ confirmed closed</small></div>
+   </div>
+   <div class="market-scan-grid">
+    <section class="market-scan-league">
+     <div class="panel-head"><h3>NCAA Men's Basketball</h3><span class="sub" id="ncaaScanMeta">Not scanned</span></div>
+     <div class="sub">Game totals and team totals · FanDuel / DraftKings</div>
+     <div id="ncaaScanResults" class="games" style="margin-top:10px"><div class="empty">Run an NCAA scan to compare available markets.</div></div>
+    </section>
+    <section class="market-scan-league">
+     <div class="panel-head"><h3>NBA</h3><span class="sub" id="nbaScanMeta">Not scanned</span></div>
+     <div class="sub">Game/team totals and player points, rebounds, assists · FanDuel / DraftKings</div>
+     <div id="nbaScanResults" class="games" style="margin-top:10px"><div class="empty">Run an NBA scan to compare available markets.</div></div>
+    </section>
+   </div>
+   <div class="notice">Arbitrage candidates require the same event, market, player/team, period and exact line. Different thresholds are shown as line discrepancies, not arbitrage. Displayed prices and markets can change or be rejected before a wager is accepted.</div>
   </section>
- </section>
- <section class="page" id="page-research">
-  <section class="panel" style="background:#091727">
+<section class="panel" style="background:#091727">
    <div class="panel-head"><div><div class="section-kicker">MARKET BEHAVIOR RESEARCH</div><h2>Late-Game Line Movement Log</h2></div><button class="boost" id="exportOddsMovement" type="button">Export CSV</button></div>
    <div class="sub" id="oddsMovementStatus">Captures live game totals and team totals with game clock, score, sportsbook, line and price at each odds refresh.</div>
    <h3 style="margin:18px 0 6px">Odds Feed Monitor</h3>
@@ -232,7 +265,6 @@ function bindWatchControls(listId){
   watchedGames=isWatched(key)?watchedGames.filter(item=>item!==key):[...watchedGames,key];
   try{localStorage.setItem(WATCHED_GAMES_KEY,JSON.stringify(watchedGames));}catch{}
   if(listId==="liveGamesList"&&window.latestLiveData)renderLiveGames(window.latestLiveData);
-  if((listId==="overGamesList"||listId==="underGamesList")&&window.latestOddsData)renderOdds(window.latestOddsData);
  });
 }
 
@@ -304,12 +336,21 @@ function renderGames(){
   return '<div class="game-card"><div class="game-top"><span>'+esc(g.shortName||g.name||"NCAA matchup")+'</span><span class="status">'+esc(status)+'</span></div><div class="teams"><div class="team">'+esc(g.away?.name||"Away")+'</div><div class="score">'+Number(g.away?.score??0)+'</div><div class="team">'+esc(g.home?.name||"Home")+'</div><div class="score">'+Number(g.home?.score??0)+'</div></div>'+timeBlock+'</div>';
  }).join("");
 }
-async function loadGames(){
- $('feedStatus').textContent="Refreshing ESPN scoreboard…";$('refresh').disabled=true;
- try{const r=await fetch('/api/scores?league=ncaa',{cache:'no-store'});if(!r.ok)throw new Error("Scoreboard request returned "+r.status);const d=await r.json();games=d.games||[];oddsScoreGames=games;renderGames();gradeSignalHistory(games);gradeResearchResults(games);$('feedStatus').textContent="ESPN scoreboard · Source response "+new Date(d.updated||Date.now()).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString();$('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Source '+new Date(d.updated||Date.now()).toLocaleTimeString()+' · Checked '+new Date().toLocaleTimeString();if(window.latestOddsData)renderOdds(window.latestOddsData);return true;}
- catch(e){$('feedStatus').textContent="Scoreboard unavailable: "+e.message;$('games').innerHTML='<div class="empty">Could not load the ESPN scoreboard. The parlay calculator remains available.</div>';return false}
- finally{$('refresh').disabled=false}
+const paperSettledEventIds=new Set();
+async function settleFinishedPaperGames(scoreboardGames=[]){
+ const finished=scoreboardGames.filter(g=>g&&g.state==="post"&&!paperSettledEventIds.has(String(g.id))&&Number.isFinite(Number(g.home?.score))&&Number.isFinite(Number(g.away?.score)));
+ for(const game of finished){
+  paperSettledEventIds.add(String(game.id));
+  try{
+   const response=await fetch("/api/paper-router?action=settle",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({eventId:String(game.id),finalTotal:Number(game.home.score)+Number(game.away.score)})});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"Settlement failed");
+   if(Number(data.settled||0)>0){$("paperEngineStatus").textContent="Automatically graded "+data.settled+" paper position(s) for "+(game.shortName||game.name||"a completed game")+".";
+    await loadPaperStatus();}
+  }catch(error){paperSettledEventIds.delete(String(game.id));$("paperEngineStatus").textContent="Automatic settlement waiting: "+error.message;}
+ }
 }
+async function loadGames(){return runRefreshCycle({forceAll:true});}
 $('refresh').addEventListener('click',loadGames);
 function fmtOdds(price){if(price===null||price===undefined)return "—";return Number(price)>0?"+"+price:String(price)}
 function renderOpportunityGroup(targetId,picks,emptyText){
@@ -394,41 +435,6 @@ function oddsBoardSignal(event, score){
  if(edge<=-5) return {key:"RED",label:"UNDER",color:"#e9a0a8",reason:"GFI projection is "+Math.abs(edge).toFixed(1)+" points below the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
  return {key:"YELLOW",label:"WATCH",color:"#f4d58d",reason:"GFI projection is within 5 points of the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
 }
-let oddsSignalCards=[];
-const oddsBoardFilters={over:"OVER",under:"UNDER"};
-function renderFilteredOdds(){
- const sortCards=cards=>cards.slice().sort((a,b)=>(Number(isWatched(b.watchKey))-Number(isWatched(a.watchKey)))||a.remainingMinutes-b.remainingMinutes);
- const overs=sortCards(oddsSignalCards.filter(card=>card.signal==="GREEN"));
- const unders=sortCards(oddsSignalCards.filter(card=>card.signal==="RED"));
- const watches=sortCards(oddsSignalCards.filter(card=>card.signal==="YELLOW"));
- $("oddsCountGreen").textContent=overs.length;$("oddsCountRed").textContent=unders.length;$("oddsCountYellow").textContent=watches.length;$("overOddsCountGreen").textContent=overs.length;$("overOddsCountRed").textContent=unders.length;$("overOddsCountYellow").textContent=watches.length;
- const selectedOver=oddsBoardFilters.over==="WATCH"?watches:overs;
- const selectedUnder=oddsBoardFilters.under==="WATCH"?watches:unders;
- const overItems=selectedOver.map(card=>({id:"over-"+card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock,html:card.html.replaceAll(card.jumpId,"over-"+card.jumpId)}));
- const underItems=selectedUnder.map(card=>({id:"under-"+card.jumpId,label:card.jumpLabel,score:card.jumpScore,clock:card.jumpClock,html:card.html.replaceAll(card.jumpId,"under-"+card.jumpId)}));
- document.querySelectorAll("#page-over .signal-filters .signal-filter").forEach(button=>{
-  const active=button.dataset.boardWatch==="over"?oddsBoardFilters.over==="WATCH":button.dataset.goView==="over"&&oddsBoardFilters.over==="OVER";
-  button.classList.toggle("active",active);if(button.dataset.boardWatch)button.setAttribute("aria-pressed",String(active));
- });
- document.querySelectorAll("#page-under .signal-filters .signal-filter").forEach(button=>{
-  const active=button.dataset.boardWatch==="under"?oddsBoardFilters.under==="WATCH":button.dataset.goView==="under"&&oddsBoardFilters.under==="UNDER";
-  button.classList.toggle("active",active);if(button.dataset.boardWatch)button.setAttribute("aria-pressed",String(active));
- });
- $("overGamesList").innerHTML=overItems.length?overItems.map(card=>card.html).join(""):'<div class="empty">No games currently meet the '+oddsBoardFilters.over+' signal criteria.</div>';
- $("underGamesList").innerHTML=underItems.length?underItems.map(card=>card.html).join(""):'<div class="empty">No games currently meet the '+oddsBoardFilters.under+' signal criteria.</div>';
- renderQuickJump("over",overItems);
- renderQuickJump("under",underItems);
-}
-document.querySelectorAll("#page-over .signal-filters, #page-under .signal-filters").forEach(filters=>{
- filters.addEventListener("click",event=>{
-  const button=event.target.closest("button");if(!button)return;
-  const board=filters.closest("#page-over")?"over":"under";
-  if(button.dataset.boardWatch===board){oddsBoardFilters[board]="WATCH";renderFilteredOdds();return;}
-  const target=button.dataset.goView;
-  if(target==="over"||target==="under"){oddsBoardFilters[target]=target.toUpperCase();renderFilteredOdds();}
- });
-});
-
 const alternatePaceTargets={};
 function renderAlternatePace(current,remaining,observed,key){
  const value=alternatePaceTargets[key]??"";
@@ -472,127 +478,12 @@ function findSupportedOddsEventForGame(game,events=window.latestOddsData?.events
 }
 function gameHasSupportedBookTotal(game){return !!findSupportedOddsEventForGame(game);}
 function renderOdds(data){
- const cleanForLive=value=>cleanTeamName(value);
- const liveFeedGames=(window.latestLiveData?.games||[]).filter(game=>!game.error);
- const liveScores=oddsScoreGames.filter(game=>game.state==="in");
- const liveEntries=[];
- const addEntry=(score,source)=>{
-  const away=cleanForLive(score.away?.name),home=cleanForLive(score.home?.name);
-  if(!away||!home)return;
-  const existing=liveEntries.find(entry=>{
-   const ea=cleanForLive(entry.score.away?.name),eh=cleanForLive(entry.score.home?.name);
-   return (ea===away||ea.includes(away)||away.includes(ea))&&(eh===home||eh.includes(home)||home.includes(eh));
-  });
-  if(existing){if(source==="live")existing.score=score;return;}
-  liveEntries.push({score,providerOnly:source==="live",source});
- };
- liveFeedGames.forEach(game=>addEntry({...game,state:"in"},"live"));
- liveScores.forEach(game=>addEntry(game,"scoreboard"));
- (data.events||[]).filter(event=>event.live===true).forEach(event=>addEntry({
-  id:event.id,state:"in",away:{name:event.awayTeam,score:null},home:{name:event.homeTeam,score:null}
- },"propLine"));
-
- const eligibleEvents=(data.events||[]).filter(event=>event.live===true&&(event.bookmakers||[]).some(book=>["fanduel","draftkings"].includes(String(book.key||"").toLowerCase())&&!book.pregameOnly&&(book.markets||[]).some(market=>market.key==="totals"&&(!market.period||market.period==="full")&&market.lineType!=="alternate"&&(market.outcomes||[]).some(outcome=>Number.isFinite(Number(outcome.point))&&Number.isFinite(Number(outcome.price))))));
- for(let i=liveEntries.length-1;i>=0;i--){
-  const score=liveEntries[i].score,away=cleanForLive(score.away?.name),home=cleanForLive(score.home?.name);
-  const eligible=eligibleEvents.some(event=>{const ea=cleanForLive(event.awayTeam),eh=cleanForLive(event.homeTeam);return (away===ea||away.includes(ea)||ea.includes(away))&&(home===eh||home.includes(eh)||eh.includes(home));});
-  if(!eligible)liveEntries.splice(i,1);
- }
- $('quotaSummary').textContent=data.dailyRemaining?data.dailyRemaining+' left today':'Available';
- renderOpportunities(data);
- if(!liveEntries.length){
-
-
-  oddsSignalCards=[];
-  ["oddsCountGreen","oddsCountYellow","oddsCountRed"].forEach(id=>$(id).textContent="0");$("overGamesList").innerHTML='<div class="empty">No live NCAA games currently have supported FanDuel / DraftKings totals.</div>';$("underGamesList").innerHTML='<div class="empty">No live NCAA games currently have supported FanDuel / DraftKings totals.</div>';renderQuickJump("over",[]);renderQuickJump("under",[]);
-  $('underGamesList').innerHTML='<div class="empty">No NCAA games are currently in progress. Pregame markets are kept in the Pregame tab.</div>';
-  return;
- }
- let teamMarketCount=0,gameMarketCount=0;
- const rendered=liveEntries.map(({score,providerOnly})=>{
-  const clean=value=>cleanTeamName(value);
-  const away=clean(score.away?.name),home=clean(score.home?.name);
-  const event=(data.events||[]).find(item=>{
-   const ea=clean(item.awayTeam),eh=clean(item.homeTeam);
-   return (ea===away||ea.includes(away)||away.includes(ea))&&(eh===home||eh.includes(home)||home.includes(eh));
-  })||{id:score.id,awayTeam:score.away?.name||"Away",homeTeam:score.home?.name||"Home",bookmakers:[]};
-  const candidates=[];
-  if(event.live===true||score.state==="in"||providerOnly)(event.bookmakers||[]).forEach(book=>{
-   if(!["fanduel","draftkings"].includes(String(book.key||"").toLowerCase()))return;
-   (book.markets||[]).forEach(market=>{
-    if(market.key!=="totals"||(market.period&&market.period!=="full")||market.lineType==="alternate")return;
-    const over=(market.outcomes||[]).find(o=>String(o.name).toLowerCase()==="over");
-    const under=(market.outcomes||[]).find(o=>String(o.name).toLowerCase()==="under");
-    if(!over||!under)return;
-    const implied=price=>{const p=Number(price);return !Number.isFinite(p)||p===0?1:(p>0?100/(p+100):Math.abs(p)/(Math.abs(p)+100));};
-    const po=implied(over.price),pu=implied(under.price);
-    const lineScore=Math.abs(po-pu)+0.2*(Math.abs(po-0.5238)+Math.abs(pu-0.5238));
-    candidates.push({book:book.title,bookKey:book.key,label:market.team?market.team+" team total":"Full-game total",team:market.team||"",point:over.point??under.point,over,under,link:book.link,lineScore});
-   });
-  });
-  const mainLines=new Map();
-  candidates.forEach(row=>{
-   const key=[row.bookKey,row.team||"GAME"].join("|");
-   const prior=mainLines.get(key);
-   if(!prior||row.lineScore<prior.lineScore)mainLines.set(key,row);
-  });
-  const rows=[...mainLines.values()].sort((a,b)=>(a.team?1:0)-(b.team?1:0));
-  teamMarketCount+=rows.filter(row=>!!row.team).length;
-  gameMarketCount+=rows.filter(row=>!row.team).length;
-  const matchedLive=liveFeedGames.find(game=>{
-   const ga=clean(game.away?.name),gh=clean(game.home?.name);
-   return (ga===away||ga.includes(away)||away.includes(ga))&&(gh===home||gh.includes(home)||home.includes(gh));
-  });
-  const signal=oddsBoardSignal(event,{...score,state:"in"});
-  const live=matchedLive||signal.live;
-  // Keep the Over/Under Board classification identical to the Live tab's already-evaluated game card.
-  const liveSignalCard=liveSignalCards.find(card=>card.watchKey===gameWatchKey(live?.away?.name||score.away?.name,live?.home?.name||score.home?.name));
-  if(liveSignalCard){
-   signal.key=liveSignalCard.signal;
-   signal.label=liveSignalCard.signal==="RED"?"UNDER":liveSignalCard.signal==="GREEN"?"OVER":"WATCH";
-   signal.color=liveSignalCard.signal==="RED"?"#e9a0a8":liveSignalCard.signal==="GREEN"?"#86d6b5":"#f4d58d";
-  }
-  const projectionValue=signal.projection??live?.projection?.total;
-  const hasValidProjection=projectionValue!==null&&projectionValue!==undefined&&Number.isFinite(Number(projectionValue));
-  const edgeValue=signal.edge!==null&&signal.edge!==undefined&&Number.isFinite(Number(signal.edge))?Number(signal.edge):null;
-  const oddsCurrentTotal=Number(signal.current??(Number(live?.home?.score||0)+Number(live?.away?.score||0)));
-  const oddsCurrentPace=live?calculateCurrentScoringPace(oddsCurrentTotal,live.projection?.elapsedMinutes,live.period,live.clock):null;
-  const watchKey=gameWatchKey(event.awayTeam,event.homeTeam);
-  const liveMetricsBlock=live
-   ? '<div class="total-focus"><div class="total-focus-head"><span class="total-focus-signal" style="color:'+signal.color+'">'+esc(signal.label)+'</span><span><span class="total-focus-clock">'+esc(formatHalf(live.period))+' · '+esc(live.clock)+'</span>'+(live.context?.timeoutActive?'<span class="timeout-pill">TIMEOUT'+(live.context.timeoutTeamName?' · '+esc(live.context.timeoutTeamName):'')+'</span>':'')+'</span></div>'+
-     '<div class="total-focus-scoreboard"><div class="total-focus-team"><span>'+esc(live.away?.name||event.awayTeam)+'</span><strong>'+Number(live.away?.score||0)+'</strong></div><div class="total-focus-team"><span>'+esc(live.home?.name||event.homeTeam)+'</span><strong>'+Number(live.home?.score||0)+'</strong></div></div>'+
-     '<div class="total-focus-cell current"><small>CURRENT SCORE TOTAL</small><strong>'+Number(signal.current??(Number(live.home?.score||0)+Number(live.away?.score||0)))+'</strong></div>'+
-     '<div class="total-focus-cell projected"><small>GFI PROJECTED FINAL</small><strong>'+(hasValidProjection?Number(projectionValue).toFixed(1):'WAITING')+'</strong></div>'+
-     '<div class="total-focus-cell market"><small>SPORTSBOOK LIVE FULL-GAME TOTALS</small><div class="book-lines">'+(signal.lines||[]).map(line=>'<span class="book-chip">'+esc(line.book)+' <b>'+line.point+'</b></span>').join('')+'</div></div>'+
-     '<div class="total-focus-note">'+(hasValidProjection&&signal.lines?.length?'Model vs market: '+(edgeValue===null?'—':'<span class="pace-highlight">'+(edgeValue>0?'+':'')+edgeValue.toFixed(1)+'</span>')+' pts · Remaining possessions '+(Number.isFinite(Number(live.projection?.projectedRemainingPossessions))?'<span class="pace-highlight">'+Number(live.projection.projectedRemainingPossessions).toFixed(1)+'</span> per team':'—')+' · Combined PPP '+(Number.isFinite(Number(live.projection?.combinedPPP))?'<span class="pace-highlight">'+Number(live.projection.combinedPPP).toFixed(2)+'</span>':'—')+' · Market needed PPP '+(Number(live.projection?.projectedRemainingPossessions)>0?'<span class="pace-highlight">'+((Number(signal.marketLine)-Number(signal.current))/Number(live.projection.projectedRemainingPossessions)).toFixed(2)+'</span>':'—')+' · Needed '+(signal.neededPace==null||!Number.isFinite(Number(signal.neededPace))?'—':'<span class="pace-highlight">'+Number(signal.neededPace).toFixed(2)+'</span>')+' pts/min · Scoring pace '+(signal.scoringPace==null||!Number.isFinite(Number(signal.scoringPace))?'—':Number(signal.scoringPace).toFixed(2)+' pts/min'):!hasValidProjection?'GFI is waiting for a valid projection. Current score and live market lines are still shown.':'Waiting for FanDuel / DraftKings live full-game total.')+'</div>'+renderAlternatePace(oddsCurrentTotal,Number(live.projection?.remainingMinutes),oddsCurrentPace,watchKey)+'</div>'
-   : '<div class="notice">WAITING · Live GFI game data is not available yet.</div>';
-  const marketRows=rows.length?rows.map(row=>'<div class="result-row"><span><strong>'+esc(row.book)+'</strong><br><span class="muted">'+esc(row.label)+' · '+(row.point??'—')+'</span></span><span style="text-align:right"><strong>O '+fmtOdds(row.over?.price)+'</strong><br><strong>U '+fmtOdds(row.under?.price)+'</strong></span></div>').join(''):'<div class="notice">WAITING · No live DraftKings or FanDuel totals are available for this game. Pregame markets are hidden.</div>';
-  const jumpId=quickJumpId("odds",watchKey),jumpLabel=shortTeamName(event.awayTeam||"Away")+" at "+shortTeamName(event.homeTeam||"Home");
-  const html='<div id="'+jumpId+'" class="game-card quick-jump-target"><div class="game-top"><strong>'+esc(event.awayTeam)+' at '+esc(event.homeTeam)+'</strong><span class="status">LIVE'+(providerOnly?' · SCORE FEED PENDING':'')+'</span></div>'+liveMetricsBlock+marketRows+'</div>';
-  return {watchKey,jumpId,jumpLabel,jumpScore:(score.away?.score??"—")+"–"+(score.home?.score??"—"),jumpClock:live?formatHalf(live.period)+" "+live.clock:"LIVE",signal:signal.key,hasMarket:rows.length>0,remainingMinutes:Number.isFinite(Number(live?.projection?.remainingMinutes))?Number(live.projection.remainingMinutes):Infinity,html};
- });
-
-
- oddsSignalCards=rendered;
- bindWatchControls("overGamesList");bindWatchControls("underGamesList");
- $("oddsCountGreen").textContent=rendered.filter(card=>card.signal==="GREEN").length;
- $("oddsCountYellow").textContent=rendered.filter(card=>card.signal==="YELLOW").length;
- $("oddsCountRed").textContent=rendered.filter(card=>card.signal==="RED").length;
- renderFilteredOdds();
+  // Live Intelligence renders the unified card from the same committed
+  // live-model and sportsbook snapshots. Keep only shared odds metadata
+  // and the separate pregame opportunities view here.
+  $("quotaSummary").textContent=data.dailyRemaining?data.dailyRemaining+" left today":"Available";
+  // Legacy parlay-opportunity rendering is intentionally not part of the totals board.
 }
-async function refreshOddsScores(){
- try{
-  const response=await fetch('/api/scores?league=ncaa',{cache:'no-store'});
-  if(!response.ok)throw new Error('ESPN scores returned '+response.status);
-  const data=await response.json();
-  oddsScoreGames=data.games||[];
-  $('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Updated '+new Date(data.updated||Date.now()).toLocaleTimeString();$('overOddsScoreStatus').textContent=$('oddsScoreStatus').textContent;
-  if(window.latestOddsData)renderOdds(window.latestOddsData);
- }catch(error){
-  $('oddsScoreStatus').textContent='Live scores unavailable: '+error.message;
- }
-}
-
 
 const ALT_CLOSURE_KEY="parlayLab.dkAlternateClosures.v1";
 const ALT_STATE_KEY="parlayLab.dkAlternateState.v1";
@@ -894,7 +785,7 @@ function renderLiveGames(data) {
    '<div class="total-focus-cell current"><small>CURRENT SCORE TOTAL</small><strong>'+current+'</strong></div>'+
    '<div class="total-focus-cell projected"><small>GFI PROJECTED FINAL</small><strong>'+(Number.isFinite(Number(p.total))?Number(p.total).toFixed(1):'—')+'</strong></div>'+
    '<div class="total-focus-cell market"><small>SPORTSBOOK LIVE FULL-GAME TOTALS</small>'+(lines?'<div class="book-lines">'+lines.map(line=>'<span class="book-chip">'+esc(line.book)+' <b>'+line.point+'</b></span>').join('')+'</div>':'<div class="sub" style="margin-top:6px">Waiting for FanDuel / DraftKings line</div>')+'</div>'+
-   '<div class="total-focus-note">Model vs market: '+(edge===null?'—':(edge>0?'+':'')+edge.toFixed(1)+' pts')+' · Remaining possessions '+(Number.isFinite(Number(p.projectedRemainingPossessions))?Number(p.projectedRemainingPossessions).toFixed(1)+' per team':'—')+' · Combined PPP '+(Number.isFinite(Number(p.combinedPPP))?Number(p.combinedPPP).toFixed(2):'—')+' · Market needed PPP '+(Number(p.projectedRemainingPossessions)>0?((Number(consensusLine)-current)/Number(p.projectedRemainingPossessions)).toFixed(2):'—')+' · Needed '+(neededPace===null?'—':neededPace.toFixed(2))+' pts/min · Scoring pace '+(scoringPace===null?'—':scoringPace.toFixed(2)+' pts/min')+'</div>'+renderAlternatePace(current,remaining,scoringPace,gameWatchKey(g.away?.name,g.home?.name))+'</div>';
+   '<div class="total-focus-note">Model vs market: <span class="pace-highlight">'+(edge===null?'—':(edge>0?'+':'')+edge.toFixed(1)+' pts')+'</span> · Remaining possessions <span class="pace-highlight">'+(Number.isFinite(Number(p.projectedRemainingPossessions))?Number(p.projectedRemainingPossessions).toFixed(1)+' per team':'—')+'</span> · Combined PPP <span class="pace-highlight">'+(Number.isFinite(Number(p.combinedPPP))?Number(p.combinedPPP).toFixed(2):'—')+'</span> · Market needed PPP <span class="pace-highlight">'+(Number(p.projectedRemainingPossessions)>0?((Number(consensusLine)-current)/Number(p.projectedRemainingPossessions)).toFixed(2):'—')+'</span> · Needed <span class="pace-highlight">'+(neededPace===null?'—':neededPace.toFixed(2))+' pts/min</span> · Scoring pace <span class="pace-highlight">'+(scoringPace===null?'—':scoringPace.toFixed(2)+' pts/min')+'</span></div>'+renderAlternatePace(current,remaining,scoringPace,gameWatchKey(g.away?.name,g.home?.name))+'</div>';
   const clearedBookText = clearedLines.map(line=>esc(line.book)+' '+line.point).join(', ');
   const signalBlock = '<div style="margin:10px 0;padding:12px;border-radius:9px;border:1px solid '+signalColor+'66;background:'+signalColor+'18"><div style="font-weight:900;color:'+signalColor+';font-size:15px;letter-spacing:.7px">'+signalLabel+'</div><div class="sub" style="margin-top:4px;color:var(--text)">'+(totalCleared?'Current combined score ('+current+') is above the displayed full-game total at '+clearedBookText+'. This may be a stale feed or market discrepancy—not a guaranteed win. Verify the exact full-game market, refresh the line, and confirm the wager is accepted. A sportsbook may void a bet if the outcome was already determined.':linesLocked?'No FanDuel/DraftKings live total is currently available with 3 minutes or less remaining. The market may be closed.':suppressedUnder?underGuardrail.reason:edge===null?'Waiting for a matched live sportsbook total and a usable model projection.':signal==='OVER'?'Model projection is at least 5 points above the FanDuel/DraftKings line.':signal==='UNDER'?'Model projection is at least 5 points below the FanDuel/DraftKings line.':'Model is within 5 points of the live line; wait for a clearer edge.')+'</div></div>';
   const quality = [q.boxScoreAvailable ? 'Box score ✓' : 'Box score pending', q.playByPlayAvailable ? 'Play-by-play ✓' : 'Play-by-play pending', q.situationAvailable ? 'Fouls/timeouts ✓' : 'Fouls/timeouts unavailable'].join(' · ');
@@ -1017,81 +908,271 @@ $("enableSignalAlerts").addEventListener("click",async()=>{
  }catch{$("signalAlertStatus").textContent="Could not request notification permission in this browser context.";}
 });
 
-async function loadLive() {
- $('liveStatus').textContent = 'Refreshing ESPN game state and GFI projections…';
- $('refreshLive').disabled = true;
- try {
-  const response = await fetch('/api/live?_ts=' + Date.now(), { cache: 'no-store' });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || ('Request failed ' + response.status));
-  window.latestLiveData=data;
-  renderLiveGames(data);
-  renderMarginLab(data);
-  evaluateSignalBoard(data);
-  if(window.latestOddsData)renderOdds(window.latestOddsData);
-  $('liveStatus').textContent += ' · Checked ' + new Date().toLocaleTimeString();
-  return true;
- } catch (error) {
-  $('liveStatus').textContent = 'Live intelligence unavailable: ' + error.message;
-  $('liveGamesList').innerHTML = '<div class="empty">Could not load live game details. ' + esc(error.message) + '</div>';
-  return false;
- } finally { liveRefreshInFlight = false; $('refreshLive').disabled = false; }
-}
-$('refreshLive').addEventListener('click', loadLive);
-async function refreshAllData(){
- const button=$('floatingRefresh');
- if(button.dataset.refreshing==="true")return;
- button.dataset.refreshing="true";button.disabled=true;
- $('floatingRefreshLabel').textContent="Refreshing all data…";
- const started=Date.now();
- let summary="Refresh finished.";
+let lastPaperEvaluationAt=0,paperEvaluationInFlight=false;
+async function maybeRunPaperEngine(liveData){
+ if(paperEvaluationInFlight||!liveData||!Array.isArray(window.latestOddsData?.events)||!liveData.games?.length)return;
+ if(Date.now()-lastPaperEvaluationAt<60000)return;
+ lastPaperEvaluationAt=Date.now();paperEvaluationInFlight=true;
  try{
-  const tasks=await Promise.allSettled([
-   Promise.resolve().then(()=>loadGames()),
-   Promise.resolve().then(()=>loadLive()),
-   Promise.resolve().then(()=>loadOdds())
-  ]);
-  const failed=tasks.filter(result=>result.status==="rejected"||result.value===false).length;
-  summary=(failed?"Refresh finished with "+failed+" source error(s).":"All three sources checked.")+" · Finished "+new Date().toLocaleTimeString()+" · "+((Date.now()-started)/1000).toFixed(1)+"s";
+  const response=await fetch("/api/paper-router?action=evaluate",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({games:liveData.games.map(game=>({...game,league:"ncaa",state:"in"})),oddsEvents:window.latestOddsData.events,
+    config:{minProbability:0.68,minEdge:0.08,stakeUnits:1}})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Paper evaluation failed");
+  const added=Number(data.saved?.inserted||0),qualified=Number(data.evaluation?.qualifiedCount||0);
+  $("paperEngineStatus").textContent="Last automatic evaluation "+new Date().toLocaleTimeString()+" · "+Number(data.evaluation?.evaluated||0)+" market sides checked · "+qualified+" qualified · "+added+" new paper entries"+(data.evaluation?.note?" · "+data.evaluation.note:"");
+  if(data.status)renderPaperStatus(data.status,data.bets||[]);
+  else loadPaperStatus();
+ }catch(error){$("paperEngineStatus").textContent="Paper engine is waiting: "+error.message;}
+ finally{paperEvaluationInFlight=false;}
+}
+function renderPaperStatus(status,bets=[]){
+ const decided=Number(status.wins||0)+Number(status.losses||0);
+ $("paperWinRate").textContent=status.win_rate==null?"—":(Number(status.win_rate)*100).toFixed(1)+"%";
+ $("paperRecord").textContent=decided?status.wins+"–"+status.losses+" · "+status.pushes+" pushes":"No graded bets yet";
+ $("paperOpenBets").textContent=Number(status.open_bets||0).toLocaleString();
+ $("paperNetUnits").textContent=Number(status.net_units||0).toFixed(2);
+ $("paperBankroll").textContent=Number(status.bankroll_units||100).toFixed(2);
+ $("paperROI").textContent=status.roi==null?"—":(Number(status.roi)*100).toFixed(1)+"%";
+ const target=$("paperRecentBets");
+ if(target&&bets.length)target.innerHTML=bets.slice(0,8).map(b=>'<div class="game-card"><div class="game-top"><strong>'+esc(b.matchup||"Basketball game")+'</strong><span class="status">'+esc(String(b.status||"open").toUpperCase())+'</span></div><div class="sub">'+esc(String(b.side||"").toUpperCase())+' '+esc(String(b.line))+' · '+esc(b.bookmaker||"")+' · '+esc(String(b.price))+' · Model '+(Number(b.model_probability)*100).toFixed(1)+'% · '+esc(b.league||"")+'</div></div>').join("");
+}
+async function loadPaperStatus(){
+ try{const response=await fetch("/api/paper-router?action=status&limit=8&_ts="+Date.now(),{cache:"no-store"});const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Status unavailable");
+  renderPaperStatus(data.status||{},data.bets||[]);
+ }catch(error){$("paperEngineStatus").textContent="Paper ledger not connected yet: "+error.message;}
+}
+let refreshCycleInFlight=false;
+let forceRefreshPending=false;
+let refreshCycleNumber=0;
+let lastScoresRefreshAt=0;
+let lastOddsRefreshAt=0;
+const SCORES_REFRESH_MS=30000;
+const ODDS_REFRESH_MS=120000;
+function setRefreshControls(busy){
+ ["refresh","refreshLive","floatingRefresh"].forEach(id=>{const node=$(id);if(node)node.disabled=busy;});
+ const floating=$("floatingRefresh");
+ if(floating){floating.dataset.refreshing=busy?"true":"false";$("floatingRefreshLabel").textContent=busy?"Refreshing synchronized data…":"Refresh all data";}
+}
+async function fetchRefreshJson(url,options={}){
+ const response=await fetch(url,{cache:"no-store",...options});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
+ return data;
+}
+async function runRefreshCycle({forceAll=false}={}){
+ if(refreshCycleInFlight){if(forceAll)forceRefreshPending=true;return false;}
+ refreshCycleInFlight=true;
+ setRefreshControls(true);
+ const cycleStartedAt=Date.now();
+ const cycleId=++refreshCycleNumber;
+ const fetchScores=forceAll||!lastScoresRefreshAt||cycleStartedAt-lastScoresRefreshAt>=SCORES_REFRESH_MS;
+ const fetchOdds=forceAll||!lastOddsRefreshAt||cycleStartedAt-lastOddsRefreshAt>=ODDS_REFRESH_MS;
+ $("feedStatus").textContent="Syncing scoreboard, live projections and sportsbook markets…";
+ $("liveStatus").textContent="Syncing live game state and GFI projections…";
+  if(fetchOdds)$("liveStatus").textContent="Syncing FanDuel / DraftKings markets…";
+ const jobs=[
+  fetchRefreshJson("/api/live?_ts="+cycleStartedAt),
+  fetchScores?fetchRefreshJson("/api/scores?league=ncaa&_ts="+cycleStartedAt):Promise.resolve(null),
+  fetchOdds?fetchRefreshJson("/api/odds?_ts="+cycleStartedAt,{headers:{"Cache-Control":"no-cache"}}):Promise.resolve(null)
+ ];
+ let results=[];
+ let completedAt=Date.now();
+ let summary="";
+ try{
+  results=await Promise.allSettled(jobs);
+  const [liveResult,scoresResult,oddsResult]=results;
+  const errors=[];
+  if(liveResult.status==="fulfilled"){
+   window.latestLiveData=liveResult.value;
+  }else{
+   errors.push("Live: "+liveResult.reason.message);
+   $("liveStatus").textContent="Live feed refresh failed; retaining last successful snapshot. "+liveResult.reason.message;
+  }
+  if(fetchScores&&scoresResult.status==="fulfilled"){
+   const data=scoresResult.value;
+   games=data.games||[];oddsScoreGames=games;lastScoresRefreshAt=Date.now();
+   settleFinishedPaperGames(games);gradeSignalHistory(games);gradeResearchResults(games);
+  }else if(fetchScores&&scoresResult.status==="rejected"){
+   errors.push("Scoreboard: "+scoresResult.reason.message);
+   $("feedStatus").textContent="Scoreboard refresh failed; retaining last successful snapshot. "+scoresResult.reason.message;
+  }
+  if(fetchOdds&&oddsResult.status==="fulfilled"){
+   const data=oddsResult.value;
+   window.latestOddsData=data;lastOddsRefreshAt=Date.now();
+   const receivedAt=Date.now();
+   captureFeedMonitor(data,receivedAt-cycleStartedAt,receivedAt);
+   captureOddsMovementSnapshots(data);
+   captureAlternateTotalClosures(data);
+  }else if(fetchOdds&&oddsResult.status==="rejected"){
+   errors.push("Odds: "+oddsResult.reason.message);
+   $("liveStatus").textContent="Odds refresh failed; retaining last successful markets. "+oddsResult.reason.message;
+  }
+  completedAt=Date.now();
+  if(fetchScores&&scoresResult.status==="fulfilled"){
+   renderGames();
+   const sourceTime=new Date(scoresResult.value.updated||completedAt).toLocaleTimeString();
+
+  }
+  if(window.latestLiveData){
+   renderLiveGames(window.latestLiveData);
+   renderMarginLab(window.latestLiveData);
+   evaluateSignalBoard(window.latestLiveData);
+  }
+   // Commit the latest snapshots, then render the single unified Live Intelligence board.
+
+  if(window.latestOddsData)renderOdds(window.latestOddsData);
+  if(window.latestLiveData&&window.latestOddsData){
+   maybeRunPaperEngine(window.latestLiveData);
+   captureResearchSnapshots();
+  }
+  const syncTime=new Date(completedAt).toLocaleTimeString();
+  const syncLabel="Sync #"+cycleId+" · "+syncTime;
+  if(window.latestLiveData){
+   $("liveStatus").textContent="ESPN + GFI · Source "+new Date(window.latestLiveData.updated||completedAt).toLocaleTimeString()+" · "+syncLabel+(errors.some(error=>error.startsWith("Live:"))?" · LAST GOOD DATA":"");
+  }
+  if(window.latestOddsData){
+   const quota=window.latestOddsData.dailyRemaining?(" · "+window.latestOddsData.dailyRemaining+" requests remaining today"):"";
+   $("liveStatus").textContent+="PropLine · Source "+new Date(window.latestOddsData.updated||completedAt).toLocaleTimeString()+" · "+syncLabel+quota+(errors.some(error=>error.startsWith("Odds:"))?" · LAST GOOD DATA":"");
+
+  }
+  if(fetchScores&&scoresResult.status==="fulfilled"){
+   $("feedStatus").textContent="ESPN scoreboard · Source "+new Date(scoresResult.value.updated||completedAt).toLocaleTimeString()+" · "+syncLabel;
+
+  }else if(!fetchScores){
+   $("feedStatus").textContent="ESPN scoreboard · Last source "+(games.length?"available":"not yet available")+" · "+syncLabel;
+  }
+  summary=(errors.length?errors.length+" feed error(s); last good data retained.":"All requested feeds synchronized.")+" · "+syncLabel+" · "+((completedAt-cycleStartedAt)/1000).toFixed(1)+"s";
+  $("feedStatus").textContent=summary;
+  return errors.length===0;
  }catch(error){
-  summary="Refresh encountered an error: "+error.message;
+  summary="Refresh cycle failed: "+error.message;
+  $("feedStatus").textContent=summary;
+  return false;
  }finally{
-  button.dataset.refreshing="false";
-  button.disabled=false;
-  $('floatingRefreshLabel').textContent="Refresh all data";
-  $('feedStatus').textContent=summary;
+  refreshCycleInFlight=false;
+  setRefreshControls(false);
+  if(forceRefreshPending){
+   forceRefreshPending=false;
+   Promise.resolve().then(()=>runRefreshCycle({forceAll:true}));
+  }
  }
 }
-$('floatingRefresh').addEventListener('click',refreshAllData);
-setInterval(() => { if (!document.hidden) loadLive(); }, 15000);
+async function loadLive(){return runRefreshCycle({forceAll:true});}
+async function refreshAllData(){return runRefreshCycle({forceAll:true});}
+async function loadOdds(){return runRefreshCycle({forceAll:true});}
+$("refreshLive").addEventListener("click",loadLive);
+$("floatingRefresh").addEventListener("click",refreshAllData);
+setInterval(()=>{if(!document.hidden)runRefreshCycle();},15000);
 
-async function loadOdds(){
- const feedRequestStarted=Date.now();
- $('oddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('overOddsStatus').textContent="Requesting a fresh NCAA odds response from PropLine…";$('refreshOddsBoard').disabled=true;$('refreshOverBoard').disabled=true;
- try{
-  const response=await fetch('/api/odds?_ts='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
-  window.latestOddsData=data;
-  const feedReceivedAt=Date.now();
-  captureFeedMonitor(data,feedReceivedAt-feedRequestStarted,feedReceivedAt);
-  renderOdds(data);
-  renderGames();
-  if(window.latestLiveData){renderLiveGames(window.latestLiveData);renderMarginLab(window.latestLiveData);}
-  captureOddsMovementSnapshots(data);
-  captureAlternateTotalClosures(data);
-  const quota=data.dailyRemaining?(" · "+data.dailyRemaining+" API requests remaining today"):"";
-  $('oddsStatus').textContent="PropLine · Source response "+new Date(data.updated).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString()+quota;$('overOddsStatus').textContent=$('oddsStatus').textContent;
-  return true;
- }catch(error){
-  $('oddsStatus').textContent="Odds feed unavailable: "+error.message;
-  $('underGamesList').innerHTML='<div class="empty">Odds feed or board rendering error: '+esc(error.message)+'. Try refreshing; if it continues, report this message.</div>';$('overGamesList').innerHTML=$('underGamesList').innerHTML;$('overOddsStatus').textContent=$('oddsStatus').textContent;
-  return false;
- }finally{$('refreshOddsBoard').disabled=false;$('refreshOverBoard').disabled=false}
+
+
+let marketScanInFlight=false;
+window.marketScanCache=window.marketScanCache||{};
+function marketAmerican(price){
+ const n=Number(price);if(!Number.isFinite(n)||n===0)return "—";
+ return n>0?"+"+n:String(n);
 }
-$('refreshOddsBoard').addEventListener('click',loadOdds);
-$('refreshOverBoard').addEventListener('click',loadOdds);
-
+function marketLabel(row){
+ const type=row.marketType==="player_prop"?(row.marketDescription||row.marketKey):row.marketType==="team_total"?"Team total":"Game total";
+ return type+(row.subject?" · "+row.subject:"");
+}
+function renderMarketScanLeague(league,data,saveResult,saveError){
+ const prefix=league==="ncaa"?"ncaa":"nba";
+ const target=$(prefix+"ScanResults"),meta=$(prefix+"ScanMeta");
+ if(!target||!meta)return;
+ const comparison=data||{};
+ const arb=comparison.arbitrageCandidates||[];
+ const prices=comparison.priceDiscrepancies||[];
+ const lines=comparison.lineMismatches||[];
+ const stale=comparison.staleLiveQuotes||[];
+ const rows=comparison.rows||[];
+ meta.textContent=(comparison.eventCount??0)+" events · "+rows.length+" outcomes · "+new Date(comparison.updated||Date.now()).toLocaleTimeString();
+ const cards=[];
+ if(arb.length){
+  cards.push('<div class="market-scan-section-title">POTENTIAL SAME-LINE ARBITRAGE · '+arb.length+'</div>');
+  cards.push(...arb.slice(0,8).map(item=>{
+   const roi=item.combinedProbability>0?(1/item.combinedProbability-1)*100:0;
+   return '<div class="market-scan-card"><span class="market-scan-pill arb">ARBITRAGE CANDIDATE</span><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · Line '+esc(item.line)+'<br>OVER '+esc(item.over.bookmakerTitle)+' '+marketAmerican(item.over.price)+' · UNDER '+esc(item.under.bookmakerTitle)+' '+marketAmerican(item.under.price)+'<br>Combined implied probability '+(item.combinedProbability*100).toFixed(2)+'% · Theoretical return '+roi.toFixed(2)+'% before limits, execution and settlement risk</div></div>';
+  }));
+ }else if(rows.length)cards.push('<div class="market-scan-card"><span class="market-scan-pill">NO ARBITRAGE FOUND</span><div class="market-scan-detail">No same-line cross-book pair currently has combined implied probability below 100%.</div></div>');
+ else cards.push('<div class="market-scan-card"><span class="market-scan-pill">NO MARKET DATA</span><div class="market-scan-detail">The provider returned no supported quote rows for this league. No arbitrage conclusion can be drawn.</div></div>');
+ if(prices.length){
+  cards.push('<div class="market-scan-section-title">PRICE DISCREPANCIES · '+prices.length+'</div>');
+  cards.push(...prices.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+' '+esc(item.line)+'<br>'+esc(item.books[0].bookmakerTitle)+' '+marketAmerican(item.books[0].price)+' vs '+esc(item.books[1].bookmakerTitle)+' '+marketAmerican(item.books[1].price)+' · '+item.priceDifference+' American-odds points apart</div></div>'));
+ }
+ if(lines.length){
+  cards.push('<div class="market-scan-section-title">LINE DISCREPANCIES · '+lines.length+'</div>');
+  cards.push(...lines.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+'<br>FanDuel '+esc(item.fanduelLine)+' vs DraftKings '+esc(item.draftkingsLine)+' · '+esc(item.difference)+' point difference</div></div>'));
+ }
+ if(stale.length){
+  cards.push('<div class="market-scan-section-title">STALE LIVE QUOTES · '+stale.length+'</div>');
+  cards.push(...stale.slice(0,8).map(item=>'<div class="market-scan-card"><span class="market-scan-pill">AGE CHECK</span><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.bookmakerTitle)+' · '+esc(item.marketDescription)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+' '+esc(item.line)+'<br>Provider timestamp is '+Math.floor(item.ageSeconds/60)+'m '+(item.ageSeconds%60)+'s old. Flag threshold: 3 minutes.</div></div>'));
+ }
+ const saveText=saveError?"Neon save failed: "+saveError:saveResult?saveResult.inserted+" new Neon snapshots saved":"Neon save not confirmed";
+ cards.push('<div class="sub" style="margin-top:7px">Books: '+esc((comparison.books||[]).join(" / ")||"No supported books")+' · '+esc(saveText)+'</div>');
+ target.innerHTML=cards.join("");
+}
+async function runMarketScanOne(league){
+ const response=await fetch("/api/market-scan?league="+encodeURIComponent(league)+"&_ts="+Date.now(),{cache:"no-store"});
+ const data=await response.json();
+ if(!response.ok)throw new Error((league.toUpperCase()+": ")+(data.error||"Market scan failed"));
+ let saved={inserted:0,received:0,availabilitySaved:0},saveError=null;
+ if((Array.isArray(data.rows)&&data.rows.length)||(Array.isArray(data.availability)&&data.availability.length)){
+  try{
+   const capture=await fetch("/api/research-router?action=market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows||[],availability:data.availability||[]})});
+   const captureData=await capture.json();
+   if(!capture.ok)throw new Error(captureData.error||"unknown Neon save error");
+   saved=captureData;
+  }catch(error){saveError=error.message;}
+ }
+ window.marketScanCache[league]=data;
+ renderMarketScanLeague(league,data,saved,saveError);
+ return {league,data,saved,saveError};
+}
+async function runMarketScans(leagues){
+ if(marketScanInFlight)return;
+ marketScanInFlight=true;
+ ["scanNCAA","scanNBA","scanBoth"].forEach(id=>{if($(id))$(id).disabled=true;});
+ $("marketScanStatus").textContent="Requesting "+leagues.map(x=>x.toUpperCase()).join(" and ")+" odds from PropLine…";
+ try{
+  const results=await Promise.allSettled(leagues.map(runMarketScanOne));
+  const succeeded=results.filter(item=>item.status==="fulfilled");
+  const failed=results.filter(item=>item.status==="rejected");
+  const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);
+  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);
+  const saveErrors=succeeded.filter(item=>item.value.saveError).map(item=>item.value.league.toUpperCase()+": "+item.value.saveError);
+  const requests=succeeded.map(item=>{
+   const q=item.value.data.quota||{};
+   return item.value.league.toUpperCase()+" "+(q.dailyRemaining??"quota n/a")+" requests remaining";
+  });
+  $("marketScanStatus").textContent=succeeded.length+" of "+leagues.length+" league scans completed · "+saved+" new Neon snapshots saved · "+availability+" availability checks saved"+(saveErrors.length?" · Neon warning: "+saveErrors.join(" | "):"")+(requests.length?" · "+requests.join(" · "):"")+(failed.length?" · "+failed.map(item=>item.reason.message).join(" | "):"");
+ }catch(error){
+  $("marketScanStatus").textContent="Market scan failed: "+error.message;
+ }finally{
+  marketScanInFlight=false;
+  ["scanNCAA","scanNBA","scanBoth"].forEach(id=>{if($(id))$(id).disabled=false;});
+  loadMarketResearchStatus();
+ }
+}
+async function loadMarketResearchStatus(){
+ try{
+  const response=await fetch("/api/research-router?action=market-status&_ts="+Date.now(),{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Status unavailable");
+  const s=data.status||{};
+  $("marketStoredSnapshots").textContent=Number(s.snapshots||0).toLocaleString();
+  $("marketStoredGames").textContent=Number(s.games||0).toLocaleString();
+  $("marketNCAACount").textContent=Number(s.ncaa_snapshots||0).toLocaleString();
+  $("marketNBACount").textContent=Number(s.nba_snapshots||0).toLocaleString();
+  $("marketAvailabilityCount").textContent=Number(s.availability_checks||0).toLocaleString();
+ }catch(error){
+  $("marketScanStatus").textContent="Market scanner is ready, but Neon status could not be loaded: "+error.message;
+ }
+}
+$("scanNCAA")?.addEventListener("click",()=>runMarketScans(["ncaa"]));
+$("scanNBA")?.addEventListener("click",()=>runMarketScans(["nba"]));
+$("scanBoth")?.addEventListener("click",()=>runMarketScans(["ncaa","nba"]));
+document.querySelector('nav .nav[data-view="research"]')?.addEventListener("click",loadMarketResearchStatus);
 
 const researchCheckpoints=[10,6,4,3,2];
 let researchCaptureInFlight=false,researchGradeInFlight=false,researchStatsInFlight=false;
@@ -1132,7 +1213,7 @@ async function captureResearchSnapshots(){
  }
  if(!snapshots.length)return;
  researchCaptureInFlight=true;
- try{const response=await fetch("/api/research/capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Snapshot save failed");if($("modelResearchStatus"))$("modelResearchStatus").textContent=result.inserted+" new checkpoint snapshot(s) saved · "+new Date().toLocaleTimeString();}
+ try{const response=await fetch("/api/research-router?action=capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Snapshot save failed");if($("modelResearchStatus"))$("modelResearchStatus").textContent=result.inserted+" new checkpoint snapshot(s) saved · "+new Date().toLocaleTimeString();}
  catch(error){console.warn("Research snapshot capture:",error.message);}finally{researchCaptureInFlight=false;}
 }
 async function gradeResearchResults(scoreboardGames){
@@ -1140,7 +1221,7 @@ async function gradeResearchResults(scoreboardGames){
  const completed=(scoreboardGames||[]).filter(game=>String(game.state||"").toLowerCase()==="post"&&researchNumber(game.home?.score)!==null&&researchNumber(game.away?.score)!==null).map(game=>({gameId:String(game.id),homeScore:researchNumber(game.home.score),awayScore:researchNumber(game.away.score)}));
  if(!completed.length)return;
  researchGradeInFlight=true;
- try{const response=await fetch("/api/research/grade",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({games:completed})});if(!response.ok)throw new Error("Final-score grading failed");const result=await response.json();if(result.graded)loadModelResearch();}
+ try{const response=await fetch("/api/research-router?action=grade",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({games:completed})});if(!response.ok)throw new Error("Final-score grading failed");const result=await response.json();if(result.graded)loadModelResearch();}
  catch(error){console.warn("Research grading:",error.message);}finally{researchGradeInFlight=false;}
 }
 function renderResearchThresholdTable(targetId,rows){
@@ -1150,7 +1231,7 @@ function renderResearchThresholdTable(targetId,rows){
 async function loadModelResearch(){
  if(researchStatsInFlight)return;researchStatsInFlight=true;
  try{
-  const response=await fetch("/api/research/stats?_ts="+Date.now(),{cache:"no-store"}),data=await response.json();if(!response.ok)throw new Error(data.error||"Research data unavailable");
+  const response=await fetch("/api/research-router?action=stats&_ts="+Date.now(),{cache:"no-store"}),data=await response.json();if(!response.ok)throw new Error(data.error||"Research data unavailable");
   const stats=data.stats||{},status=data.status||{};
   $("researchSnapshotCount").textContent=Number(status.total||0).toLocaleString();$("researchGameCount").textContent=Number(status.games||0).toLocaleString();
   $("researchGradedCount").textContent=Number(status.graded||0).toLocaleString();$("researchProjectionError").textContent=stats.averageProjectionError===null?"—":stats.averageProjectionError;
@@ -1163,6 +1244,6 @@ $("refreshModelResearch")?.addEventListener("click",loadModelResearch);
 document.querySelector('nav .nav[data-view="modelresearch"]')?.addEventListener("click",loadModelResearch);
 setInterval(()=>{if(!document.hidden&&$("page-modelresearch")?.classList.contains("active"))loadModelResearch();},60000);
 
-renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);loadModelResearch();setInterval(()=>{if(!document.hidden)loadOdds()},120000);
+renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();runRefreshCycle({forceAll:true});loadModelResearch();loadPaperStatus();setInterval(()=>{if(!document.hidden)loadPaperStatus()},60000);
 </script>
 </body></html>

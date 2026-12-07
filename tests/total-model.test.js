@@ -399,7 +399,7 @@ test("does not flag late-foul Over potential in blowouts, early game, or NBA gam
     remainingMinutes: 1.2, homeScore: 80, awayScore: 65
   };
   assert.equal(evaluateLateGameOverPotential(base).status, "NOT_CLOSE");
-  assert.equal(evaluateLateGameOverPotential({ ...base, homeScore: 71, awayScore: 67, remainingMinutes: 3.1 }).status, "TOO_EARLY");
+  assert.equal(evaluateLateGameOverPotential({ ...base, homeScore: 71, awayScore: 67, remainingMinutes: 4.1 }).status, "TOO_EARLY");
   assert.equal(evaluateLateGameOverPotential({ ...base, league: "nba" }).status, "UNSUPPORTED");
 });
 
