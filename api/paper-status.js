@@ -1,0 +1,2 @@
+import { readPaperStatus } from "../lib/paper-db.js";
+export default async function handler(req,res){if(req.method!=="GET")return res.status(405).json({error:"Use GET"});try{res.setHeader("Cache-Control","no-store");return res.status(200).json({ok:true,...await readPaperStatus(),updated:new Date().toISOString()});}catch(e){return res.status(500).json({error:"Could not load paper status",details:e.message});}}
