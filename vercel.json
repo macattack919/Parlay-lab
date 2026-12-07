@@ -1,4 +1,10 @@
 {
   "version": 2,
-  "cleanUrls": true
+  "cleanUrls": true,
+  "crons": [
+    {
+      "path": "/api/paper-engine",
+      "schedule": "*/1 * * * *"
+    }
+  ]
 }
