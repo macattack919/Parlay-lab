@@ -27,6 +27,21 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
 .watched-game{border-color:#58c8ed;box-shadow:0 0 0 1px #58c8ed44}
 .slate-time{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;border:1px solid #31516d;border-radius:9px;background:#091a2b;font-variant-numeric:tabular-nums}.slate-time strong{font-size:13px;color:#eaf6ff}.slate-time span{font-size:13px;font-weight:900;color:#7dd3fc;white-space:nowrap}.slate-time small{font-size:10px;color:var(--muted);text-align:right}@media(max-width:440px){.slate-time{align-items:flex-start;flex-direction:column;gap:3px}.slate-time small{text-align:left}}
 .quick-jump{position:sticky;top:var(--sticky-header-height,0px);z-index:8;background:#0b1b2c;border:1px solid #31516d;border-radius:11px;padding:9px 10px;margin:10px 0 12px;box-shadow:0 7px 18px #0005}.quick-jump-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;color:#9bdcff;font-size:10px;font-weight:950;letter-spacing:1.2px}.quick-jump-list{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-height:min(34vh,270px);overflow-y:auto;overscroll-behavior:contain}.quick-jump.compact .quick-jump-list{display:none}.quick-jump-toggle{border:1px solid #35516b;background:#10263b;color:#9bdcff;border-radius:7px;padding:5px 9px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.4px;white-space:nowrap}.quick-jump-item{min-height:34px;width:max-content;max-width:100%}.quick-jump-item{display:flex;align-items:center;gap:7px;max-width:100%;border:1px solid #35516b;background:#10263b;color:#e6f3fc;border-radius:8px;padding:7px 9px;font:750 10px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}.quick-jump-item strong{color:#7dd3fc;white-space:nowrap}.quick-jump-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick-jump-empty{color:var(--muted);font-size:10px;padding:5px}.quick-jump-target{scroll-margin-top:calc(var(--sticky-header-height,0px) + 14px)}.quick-jump-highlight{animation:quickJumpPulse 1.6s ease-out}@keyframes quickJumpPulse{0%,35%{border-color:#67d5ff;box-shadow:0 0 0 3px #38bdf855,0 0 24px #38bdf855}100%{border-color:var(--line);box-shadow:none}}@media(max-width:440px){nav{gap:3px;padding-bottom:8px}.nav{padding:6px 8px;font-size:11px;letter-spacing:-.15px}}
+
+.market-scan-actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 4px}
+.market-scan-actions button:disabled{opacity:.55;cursor:wait}
+.market-scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.market-scan-league{min-width:0;background:#091727;border:1px solid #263e58;border-radius:12px;padding:12px}
+.market-scan-league h3{font-size:13px;margin:0}
+.market-scan-metrics{margin:12px 0!important;grid-template-columns:repeat(5,1fr)}
+.market-scan-card{background:#0b1b2c;border:1px solid #29445e;border-radius:10px;padding:10px}
+.market-scan-card .market-scan-title{font-weight:850;font-size:11px}
+.market-scan-card .market-scan-detail{color:var(--muted);font-size:10px;margin-top:5px;line-height:1.45}
+.market-scan-pill{display:inline-block;border:1px solid #41617a;border-radius:6px;padding:3px 6px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#9bdcff;margin-right:5px}
+.market-scan-pill.arb{color:#86efac;border-color:#34765b}
+.market-scan-section-title{font-size:10px;font-weight:900;letter-spacing:1px;color:#9bdcff;margin:13px 0 7px}
+@media(max-width:760px){.market-scan-grid{grid-template-columns:1fr}.market-scan-metrics{grid-template-columns:repeat(2,1fr)!important}}
+
 </style>
 </head>
 <body>
@@ -144,8 +159,54 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="quick-jump" id="overQuickJump"><div class="quick-jump-head"><span>LIVE GAMES · QUICK JUMP</span><button class="quick-jump-toggle" type="button" data-quick-toggle="over" aria-expanded="true">Minimize</button><span id="overQuickJumpCount">0 GAMES</span></div><div class="quick-jump-list" id="overQuickJumpList"><div class="quick-jump-empty">Waiting for live games…</div></div></div><div class="games" id="overGamesList" style="margin-top:12px"><div class="empty">Loading available market lines…</div></div>
   </section>
  </section>
- <section class="page" id="page-research">
-  <section class="panel" style="background:#091727">
+   <section class="page" id="page-research">
+    <section class="panel">
+     <div class="panel-head"><div><div class="section-kicker">AUTOMATED · HYPOTHETICAL ONLY</div><h2>Paper Betting Engine</h2></div><span class="status">PROVISIONAL MODEL</span></div>
+     <div class="sub">The engine evaluates live NCAA totals automatically when fresh live data and odds are available. It records hypothetical positions in Neon, one entry per game, and never places real wagers. Current probability assumptions are provisional and not calibrated.</div>
+     <div class="metrics market-scan-metrics" style="margin-top:14px">
+      <div class="metric"><label>SETTLED WIN RATE</label><strong id="paperWinRate">—</strong><small id="paperRecord">No graded bets yet</small></div>
+      <div class="metric"><label>OPEN PAPER BETS</label><strong id="paperOpenBets">0</strong><small>Hypothetical positions</small></div>
+      <div class="metric"><label>NET UNITS</label><strong id="paperNetUnits">0.00</strong><small>Settled profit / loss</small></div>
+      <div class="metric"><label>SIMULATED BANKROLL</label><strong id="paperBankroll">100.00</strong><small>Starting balance: 100 units</small></div>
+      <div class="metric"><label>RETURN ON INVESTMENT</label><strong id="paperROI">—</strong><small>Net units ÷ settled stakes</small></div>
+     </div>
+     <div class="sub" id="paperEngineStatus" style="margin-top:10px">Waiting for live data and odds. Paper entries are disabled until a qualifying signal appears.</div>
+     <div id="paperRecentBets" class="games" style="margin-top:10px"><div class="empty">No hypothetical bets have been recorded.</div></div>
+    </section>
+  <section class="panel market-scanner-panel">
+   <div class="panel-head">
+    <div><div class="section-kicker">PHASE 1 · CROSS-BOOK MARKET SCANNER</div><h2>FanDuel / DraftKings Market Intelligence</h2></div>
+    <span class="status">RESEARCH ONLY</span>
+   </div>
+   <div class="sub">Compare identical markets, detect line and price disagreements, flag mathematically valid same-line arbitrage candidates, and save each observation to Neon. A discrepancy is not automatically a betting edge.</div>
+   <div class="market-scan-actions">
+    <button class="boost" id="scanNCAA" type="button">Scan NCAA Men's</button>
+    <button class="boost" id="scanNBA" type="button">Scan NBA</button>
+    <button class="boost active" id="scanBoth" type="button">Scan Both Leagues</button>
+   </div>
+   <div class="sub" id="marketScanStatus" style="margin:10px 0">Ready. Scans run only when requested to conserve PropLine API requests.</div>
+   <div class="metrics market-scan-metrics">
+    <div class="metric"><label>NEON SNAPSHOTS</label><strong id="marketStoredSnapshots">0</strong><small>Persistent market observations</small></div>
+    <div class="metric"><label>GAMES CAPTURED</label><strong id="marketStoredGames">0</strong><small>Across NCAA and NBA</small></div>
+    <div class="metric"><label>NCAA OBSERVATIONS</label><strong id="marketNCAACount">0</strong><small>Saved odds rows</small></div>
+    <div class="metric"><label>NBA OBSERVATIONS</label><strong id="marketNBACount">0</strong><small>Saved odds rows</small></div>
+    <div class="metric"><label>AVAILABILITY CHECKS</label><strong id="marketAvailabilityCount">0</strong><small>Missing ≠ confirmed closed</small></div>
+   </div>
+   <div class="market-scan-grid">
+    <section class="market-scan-league">
+     <div class="panel-head"><h3>NCAA Men's Basketball</h3><span class="sub" id="ncaaScanMeta">Not scanned</span></div>
+     <div class="sub">Game totals and team totals · FanDuel / DraftKings</div>
+     <div id="ncaaScanResults" class="games" style="margin-top:10px"><div class="empty">Run an NCAA scan to compare available markets.</div></div>
+    </section>
+    <section class="market-scan-league">
+     <div class="panel-head"><h3>NBA</h3><span class="sub" id="nbaScanMeta">Not scanned</span></div>
+     <div class="sub">Game/team totals and player points, rebounds, assists · FanDuel / DraftKings</div>
+     <div id="nbaScanResults" class="games" style="margin-top:10px"><div class="empty">Run an NBA scan to compare available markets.</div></div>
+    </section>
+   </div>
+   <div class="notice">Arbitrage candidates require the same event, market, player/team, period and exact line. Different thresholds are shown as line discrepancies, not arbitrage. Displayed prices and markets can change or be rejected before a wager is accepted.</div>
+  </section>
+<section class="panel" style="background:#091727">
    <div class="panel-head"><div><div class="section-kicker">MARKET BEHAVIOR RESEARCH</div><h2>Late-Game Line Movement Log</h2></div><button class="boost" id="exportOddsMovement" type="button">Export CSV</button></div>
    <div class="sub" id="oddsMovementStatus">Captures live game totals and team totals with game clock, score, sportsbook, line and price at each odds refresh.</div>
    <h3 style="margin:18px 0 6px">Odds Feed Monitor</h3>
@@ -304,9 +365,23 @@ function renderGames(){
   return '<div class="game-card"><div class="game-top"><span>'+esc(g.shortName||g.name||"NCAA matchup")+'</span><span class="status">'+esc(status)+'</span></div><div class="teams"><div class="team">'+esc(g.away?.name||"Away")+'</div><div class="score">'+Number(g.away?.score??0)+'</div><div class="team">'+esc(g.home?.name||"Home")+'</div><div class="score">'+Number(g.home?.score??0)+'</div></div>'+timeBlock+'</div>';
  }).join("");
 }
+const paperSettledEventIds=new Set();
+async function settleFinishedPaperGames(scoreboardGames=[]){
+ const finished=scoreboardGames.filter(g=>g&&g.state==="post"&&!paperSettledEventIds.has(String(g.id))&&Number.isFinite(Number(g.home?.score))&&Number.isFinite(Number(g.away?.score)));
+ for(const game of finished){
+  paperSettledEventIds.add(String(game.id));
+  try{
+   const response=await fetch("/api/paper/settle",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({eventId:String(game.id),finalTotal:Number(game.home.score)+Number(game.away.score)})});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"Settlement failed");
+   if(Number(data.settled||0)>0){$("paperEngineStatus").textContent="Automatically graded "+data.settled+" paper position(s) for "+(game.shortName||game.name||"a completed game")+".";
+    await loadPaperStatus();}
+  }catch(error){paperSettledEventIds.delete(String(game.id));$("paperEngineStatus").textContent="Automatic settlement waiting: "+error.message;}
+ }
+}
 async function loadGames(){
  $('feedStatus').textContent="Refreshing ESPN scoreboard…";$('refresh').disabled=true;
- try{const r=await fetch('/api/scores?league=ncaa',{cache:'no-store'});if(!r.ok)throw new Error("Scoreboard request returned "+r.status);const d=await r.json();games=d.games||[];oddsScoreGames=games;renderGames();gradeSignalHistory(games);gradeResearchResults(games);$('feedStatus').textContent="ESPN scoreboard · Source response "+new Date(d.updated||Date.now()).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString();$('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Source '+new Date(d.updated||Date.now()).toLocaleTimeString()+' · Checked '+new Date().toLocaleTimeString();if(window.latestOddsData)renderOdds(window.latestOddsData);return true;}
+ try{const r=await fetch('/api/scores?league=ncaa',{cache:'no-store'});if(!r.ok)throw new Error("Scoreboard request returned "+r.status);const d=await r.json();games=d.games||[];oddsScoreGames=games;settleFinishedPaperGames(games);renderGames();gradeSignalHistory(games);gradeResearchResults(games);$('feedStatus').textContent="ESPN scoreboard · Source response "+new Date(d.updated||Date.now()).toLocaleTimeString()+" · Checked "+new Date().toLocaleTimeString();$('oddsScoreStatus').textContent='ESPN scores · '+oddsScoreGames.filter(g=>g.state==='in').length+' games live · Source '+new Date(d.updated||Date.now()).toLocaleTimeString()+' · Checked '+new Date().toLocaleTimeString();if(window.latestOddsData)renderOdds(window.latestOddsData);return true;}
  catch(e){$('feedStatus').textContent="Scoreboard unavailable: "+e.message;$('games').innerHTML='<div class="empty">Could not load the ESPN scoreboard. The parlay calculator remains available.</div>';return false}
  finally{$('refresh').disabled=false}
 }
@@ -1017,6 +1092,40 @@ $("enableSignalAlerts").addEventListener("click",async()=>{
  }catch{$("signalAlertStatus").textContent="Could not request notification permission in this browser context.";}
 });
 
+let lastPaperEvaluationAt=0,paperEvaluationInFlight=false;
+async function maybeRunPaperEngine(liveData){
+ if(paperEvaluationInFlight||!liveData||!Array.isArray(window.latestOddsData?.events)||!liveData.games?.length)return;
+ if(Date.now()-lastPaperEvaluationAt<60000)return;
+ lastPaperEvaluationAt=Date.now();paperEvaluationInFlight=true;
+ try{
+  const response=await fetch("/api/paper/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({games:liveData.games.map(game=>({...game,league:"ncaa",state:"in"})),oddsEvents:window.latestOddsData.events,
+    config:{minProbability:0.68,minEdge:0.08,stakeUnits:1}})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Paper evaluation failed");
+  const added=Number(data.saved?.inserted||0),qualified=Number(data.evaluation?.qualifiedCount||0);
+  $("paperEngineStatus").textContent="Last automatic evaluation "+new Date().toLocaleTimeString()+" · "+Number(data.evaluation?.evaluated||0)+" market sides checked · "+qualified+" qualified · "+added+" new paper entries"+(data.evaluation?.note?" · "+data.evaluation.note:"");
+  if(data.status)renderPaperStatus(data.status,data.bets||[]);
+  else loadPaperStatus();
+ }catch(error){$("paperEngineStatus").textContent="Paper engine is waiting: "+error.message;}
+ finally{paperEvaluationInFlight=false;}
+}
+function renderPaperStatus(status,bets=[]){
+ const decided=Number(status.wins||0)+Number(status.losses||0);
+ $("paperWinRate").textContent=status.win_rate==null?"—":(Number(status.win_rate)*100).toFixed(1)+"%";
+ $("paperRecord").textContent=decided?status.wins+"–"+status.losses+" · "+status.pushes+" pushes":"No graded bets yet";
+ $("paperOpenBets").textContent=Number(status.open_bets||0).toLocaleString();
+ $("paperNetUnits").textContent=Number(status.net_units||0).toFixed(2);
+ $("paperBankroll").textContent=Number(status.bankroll_units||100).toFixed(2);
+ $("paperROI").textContent=status.roi==null?"—":(Number(status.roi)*100).toFixed(1)+"%";
+ const target=$("paperRecentBets");
+ if(target&&bets.length)target.innerHTML=bets.slice(0,8).map(b=>'<div class="game-card"><div class="game-top"><strong>'+esc(b.matchup||"Basketball game")+'</strong><span class="status">'+esc(String(b.status||"open").toUpperCase())+'</span></div><div class="sub">'+esc(String(b.side||"").toUpperCase())+' '+esc(String(b.line))+' · '+esc(b.bookmaker||"")+' · '+esc(String(b.price))+' · Model '+(Number(b.model_probability)*100).toFixed(1)+'% · '+esc(b.league||"")+'</div></div>').join("");
+}
+async function loadPaperStatus(){
+ try{const response=await fetch("/api/paper/status?limit=8&_ts="+Date.now(),{cache:"no-store"});const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Status unavailable");
+  renderPaperStatus(data.status||{},data.bets||[]);
+ }catch(error){$("paperEngineStatus").textContent="Paper ledger not connected yet: "+error.message;}
+}
 async function loadLive() {
  $('liveStatus').textContent = 'Refreshing ESPN game state and GFI projections…';
  $('refreshLive').disabled = true;
@@ -1028,6 +1137,7 @@ async function loadLive() {
   renderLiveGames(data);
   renderMarginLab(data);
   evaluateSignalBoard(data);
+  maybeRunPaperEngine(data);
   if(window.latestOddsData)renderOdds(window.latestOddsData);
   $('liveStatus').textContent += ' · Checked ' + new Date().toLocaleTimeString();
   return true;
@@ -1073,6 +1183,7 @@ async function loadOdds(){
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||("Request failed "+response.status));
   window.latestOddsData=data;
+  if(window.latestLiveData)maybeRunPaperEngine(window.latestLiveData);
   const feedReceivedAt=Date.now();
   captureFeedMonitor(data,feedReceivedAt-feedRequestStarted,feedReceivedAt);
   renderOdds(data);
@@ -1092,6 +1203,114 @@ async function loadOdds(){
 $('refreshOddsBoard').addEventListener('click',loadOdds);
 $('refreshOverBoard').addEventListener('click',loadOdds);
 
+
+
+let marketScanInFlight=false;
+window.marketScanCache=window.marketScanCache||{};
+function marketAmerican(price){
+ const n=Number(price);if(!Number.isFinite(n)||n===0)return "—";
+ return n>0?"+"+n:String(n);
+}
+function marketLabel(row){
+ const type=row.marketType==="player_prop"?(row.marketDescription||row.marketKey):row.marketType==="team_total"?"Team total":"Game total";
+ return type+(row.subject?" · "+row.subject:"");
+}
+function renderMarketScanLeague(league,data,saveResult,saveError){
+ const prefix=league==="ncaa"?"ncaa":"nba";
+ const target=$(prefix+"ScanResults"),meta=$(prefix+"ScanMeta");
+ if(!target||!meta)return;
+ const comparison=data||{};
+ const arb=comparison.arbitrageCandidates||[];
+ const prices=comparison.priceDiscrepancies||[];
+ const lines=comparison.lineMismatches||[];
+ const stale=comparison.staleLiveQuotes||[];
+ const rows=comparison.rows||[];
+ meta.textContent=(comparison.eventCount??0)+" events · "+rows.length+" outcomes · "+new Date(comparison.updated||Date.now()).toLocaleTimeString();
+ const cards=[];
+ if(arb.length){
+  cards.push('<div class="market-scan-section-title">POTENTIAL SAME-LINE ARBITRAGE · '+arb.length+'</div>');
+  cards.push(...arb.slice(0,8).map(item=>{
+   const roi=item.combinedProbability>0?(1/item.combinedProbability-1)*100:0;
+   return '<div class="market-scan-card"><span class="market-scan-pill arb">ARBITRAGE CANDIDATE</span><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · Line '+esc(item.line)+'<br>OVER '+esc(item.over.bookmakerTitle)+' '+marketAmerican(item.over.price)+' · UNDER '+esc(item.under.bookmakerTitle)+' '+marketAmerican(item.under.price)+'<br>Combined implied probability '+(item.combinedProbability*100).toFixed(2)+'% · Theoretical return '+roi.toFixed(2)+'% before limits, execution and settlement risk</div></div>';
+  }));
+ }else if(rows.length)cards.push('<div class="market-scan-card"><span class="market-scan-pill">NO ARBITRAGE FOUND</span><div class="market-scan-detail">No same-line cross-book pair currently has combined implied probability below 100%.</div></div>');
+ else cards.push('<div class="market-scan-card"><span class="market-scan-pill">NO MARKET DATA</span><div class="market-scan-detail">The provider returned no supported quote rows for this league. No arbitrage conclusion can be drawn.</div></div>');
+ if(prices.length){
+  cards.push('<div class="market-scan-section-title">PRICE DISCREPANCIES · '+prices.length+'</div>');
+  cards.push(...prices.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+' '+esc(item.line)+'<br>'+esc(item.books[0].bookmakerTitle)+' '+marketAmerican(item.books[0].price)+' vs '+esc(item.books[1].bookmakerTitle)+' '+marketAmerican(item.books[1].price)+' · '+item.priceDifference+' American-odds points apart</div></div>'));
+ }
+ if(lines.length){
+  cards.push('<div class="market-scan-section-title">LINE DISCREPANCIES · '+lines.length+'</div>');
+  cards.push(...lines.slice(0,8).map(item=>'<div class="market-scan-card"><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.market)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+'<br>FanDuel '+esc(item.fanduelLine)+' vs DraftKings '+esc(item.draftkingsLine)+' · '+esc(item.difference)+' point difference</div></div>'));
+ }
+ if(stale.length){
+  cards.push('<div class="market-scan-section-title">STALE LIVE QUOTES · '+stale.length+'</div>');
+  cards.push(...stale.slice(0,8).map(item=>'<div class="market-scan-card"><span class="market-scan-pill">AGE CHECK</span><div class="market-scan-title">'+esc(item.matchup)+'</div><div class="market-scan-detail">'+esc(item.bookmakerTitle)+' · '+esc(item.marketDescription)+(item.subject?' · '+esc(item.subject):'')+' · '+esc(item.side.toUpperCase())+' '+esc(item.line)+'<br>Provider timestamp is '+Math.floor(item.ageSeconds/60)+'m '+(item.ageSeconds%60)+'s old. Flag threshold: 3 minutes.</div></div>'));
+ }
+ const saveText=saveError?"Neon save failed: "+saveError:saveResult?saveResult.inserted+" new Neon snapshots saved":"Neon save not confirmed";
+ cards.push('<div class="sub" style="margin-top:7px">Books: '+esc((comparison.books||[]).join(" / ")||"No supported books")+' · '+esc(saveText)+'</div>');
+ target.innerHTML=cards.join("");
+}
+async function runMarketScanOne(league){
+ const response=await fetch("/api/market-scan?league="+encodeURIComponent(league)+"&_ts="+Date.now(),{cache:"no-store"});
+ const data=await response.json();
+ if(!response.ok)throw new Error((league.toUpperCase()+": ")+(data.error||"Market scan failed"));
+ let saved={inserted:0,received:0,availabilitySaved:0},saveError=null;
+ if((Array.isArray(data.rows)&&data.rows.length)||(Array.isArray(data.availability)&&data.availability.length)){
+  try{
+   const capture=await fetch("/api/research/market-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots:data.rows||[],availability:data.availability||[]})});
+   const captureData=await capture.json();
+   if(!capture.ok)throw new Error(captureData.error||"unknown Neon save error");
+   saved=captureData;
+  }catch(error){saveError=error.message;}
+ }
+ window.marketScanCache[league]=data;
+ renderMarketScanLeague(league,data,saved,saveError);
+ return {league,data,saved,saveError};
+}
+async function runMarketScans(leagues){
+ if(marketScanInFlight)return;
+ marketScanInFlight=true;
+ ["scanNCAA","scanNBA","scanBoth"].forEach(id=>{if($(id))$(id).disabled=true;});
+ $("marketScanStatus").textContent="Requesting "+leagues.map(x=>x.toUpperCase()).join(" and ")+" odds from PropLine…";
+ try{
+  const results=await Promise.allSettled(leagues.map(runMarketScanOne));
+  const succeeded=results.filter(item=>item.status==="fulfilled");
+  const failed=results.filter(item=>item.status==="rejected");
+  const saved=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.inserted||0),0);
+  const availability=succeeded.reduce((sum,item)=>sum+Number(item.value.saved.availabilitySaved||0),0);
+  const saveErrors=succeeded.filter(item=>item.value.saveError).map(item=>item.value.league.toUpperCase()+": "+item.value.saveError);
+  const requests=succeeded.map(item=>{
+   const q=item.value.data.quota||{};
+   return item.value.league.toUpperCase()+" "+(q.dailyRemaining??"quota n/a")+" requests remaining";
+  });
+  $("marketScanStatus").textContent=succeeded.length+" of "+leagues.length+" league scans completed · "+saved+" new Neon snapshots saved · "+availability+" availability checks saved"+(saveErrors.length?" · Neon warning: "+saveErrors.join(" | "):"")+(requests.length?" · "+requests.join(" · "):"")+(failed.length?" · "+failed.map(item=>item.reason.message).join(" | "):"");
+ }catch(error){
+  $("marketScanStatus").textContent="Market scan failed: "+error.message;
+ }finally{
+  marketScanInFlight=false;
+  ["scanNCAA","scanNBA","scanBoth"].forEach(id=>{if($(id))$(id).disabled=false;});
+  loadMarketResearchStatus();
+ }
+}
+async function loadMarketResearchStatus(){
+ try{
+  const response=await fetch("/api/research/market-status?_ts="+Date.now(),{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Status unavailable");
+  const s=data.status||{};
+  $("marketStoredSnapshots").textContent=Number(s.snapshots||0).toLocaleString();
+  $("marketStoredGames").textContent=Number(s.games||0).toLocaleString();
+  $("marketNCAACount").textContent=Number(s.ncaa_snapshots||0).toLocaleString();
+  $("marketNBACount").textContent=Number(s.nba_snapshots||0).toLocaleString();
+  $("marketAvailabilityCount").textContent=Number(s.availability_checks||0).toLocaleString();
+ }catch(error){
+  $("marketScanStatus").textContent="Market scanner is ready, but Neon status could not be loaded: "+error.message;
+ }
+}
+$("scanNCAA")?.addEventListener("click",()=>runMarketScans(["ncaa"]));
+$("scanNBA")?.addEventListener("click",()=>runMarketScans(["nba"]));
+$("scanBoth")?.addEventListener("click",()=>runMarketScans(["ncaa","nba"]));
+document.querySelector('nav .nav[data-view="research"]')?.addEventListener("click",loadMarketResearchStatus);
 
 const researchCheckpoints=[10,6,4,3,2];
 let researchCaptureInFlight=false,researchGradeInFlight=false,researchStatsInFlight=false;
@@ -1163,6 +1382,6 @@ $("refreshModelResearch")?.addEventListener("click",loadModelResearch);
 document.querySelector('nav .nav[data-view="modelresearch"]')?.addEventListener("click",loadModelResearch);
 setInterval(()=>{if(!document.hidden&&$("page-modelresearch")?.classList.contains("active"))loadModelResearch();},60000);
 
-renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);loadModelResearch();setInterval(()=>{if(!document.hidden)loadOdds()},120000);
+renderSignalHistory();renderSignalPerformance();renderFeedMonitorChanges();loadBookFreshness();loadGames();loadOdds();loadLive();setInterval(()=>{if(!document.hidden)loadGames()},30000);loadModelResearch();loadPaperStatus();setInterval(()=>{if(!document.hidden)loadOdds()},120000);setInterval(()=>{if(!document.hidden)loadPaperStatus()},60000);
 </script>
 </body></html>
