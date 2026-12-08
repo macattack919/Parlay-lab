@@ -12,9 +12,9 @@ test("evaluator accepts only live main game totals with sufficient probability a
   const game={id:"g1",league:"ncaa",state:"in",matchup:"Away at Home",period:2,clock:"5:00",
     home:{score:60},away:{score:55},projection:{total:130,currentTotal:115,method:"possessions_efficiency"}};
   const markets=[
-    {eventId:"g1",marketType:"game_total",lineType:"main",side:"under",line:145.5,price:-110,bookmaker:"fanduel"},
-    {eventId:"g1",marketType:"game_total",lineType:"alternate",side:"under",line:145.5,price:-110,bookmaker:"draftkings"},
-    {eventId:"g1",marketType:"player_prop",lineType:"main",side:"under",line:10.5,price:-110,bookmaker:"fanduel"}
+    {eventId:"g1",live:true,marketType:"game_total",lineType:"main",side:"under",line:145.5,price:-110,bookmaker:"fanduel"},
+    {eventId:"g1",live:true,marketType:"game_total",lineType:"alternate",side:"under",line:145.5,price:-110,bookmaker:"draftkings"},
+    {eventId:"g1",live:true,marketType:"player_prop",lineType:"main",side:"under",line:10.5,price:-110,bookmaker:"fanduel"}
   ];
   const result=evaluatePaperCandidates({games:[game],markets});
   assert.equal(result.qualified.length,1);
@@ -22,7 +22,7 @@ test("evaluator accepts only live main game totals with sufficient probability a
 });
 test("fallback projections are excluded by default",()=>{
   const game={id:"g2",league:"ncaa",state:"in",projection:{total:120,method:"score_pace_fallback"}};
-  const result=evaluatePaperCandidates({games:[game],markets:[{eventId:"g2",marketType:"game_total",lineType:"main",side:"under",line:140.5,price:-110,bookmaker:"fanduel"}]});
+  const result=evaluatePaperCandidates({games:[game],markets:[{eventId:"g2",live:true,marketType:"game_total",lineType:"main",side:"under",line:140.5,price:-110,bookmaker:"fanduel"}]});
   assert.equal(result.qualified.length,0);
 });
 test("settlement handles wins, losses, pushes and American prices",()=>{
