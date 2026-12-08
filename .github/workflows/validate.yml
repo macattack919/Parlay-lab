@@ -26,6 +26,8 @@ jobs:
           node --check lib/market-intelligence.js
           node --check lib/market-research-db.js
           node --check lib/paper-routes.js
+          node --check lib/paper-auth.js
+          node --check scripts/paper-runner.js
           node --check lib/research-routes.js
       - name: Check dashboard JavaScript syntax
         run: |

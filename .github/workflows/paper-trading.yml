@@ -1,0 +1,32 @@
+name: Independent Paper Trading
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-paper-trading
+  cancel-in-progress: false
+
+jobs:
+  paper-runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify security and run paper-trading cycle
+        env:
+          PAPER_ENGINE_SECRET: ${{ secrets.PAPER_ENGINE_SECRET }}
+          PAPER_APP_URL: https://parlay-lab-phi.vercel.app
+        run: node scripts/paper-runner.js
