@@ -1231,9 +1231,18 @@ async function captureGameFlowResearch(){
  if(gameFlowCaptureInFlight||!window.latestLiveData)return;
  const liveGames=(window.latestLiveData.games||[]).filter(game=>!game.error&&game.state==="in"&&game.home&&game.away);
  if(!liveGames.length)return;
+ const enrichedGames=liveGames.map(game=>{
+  const event=researchMatchOddsEvent(game,window.latestOddsData?.events||[]);
+  const lines=(event?.bookmakers||[]).filter(book=>["fanduel","draftkings"].includes(String(book.key||"").toLowerCase())).map(book=>{
+   const market=(book.markets||[]).find(item=>item.key==="totals"&&(!item.period||item.period==="full")&&item.lineType!=="alternate"&&!item.team);
+   const outcome=(market?.outcomes||[]).find(item=>String(item.name||"").toLowerCase()==="over"||String(item.name||"").toLowerCase()==="under");
+   return researchNumber(outcome?.point);
+  }).filter(value=>value!==null);
+  return {...game,marketTotal:lines.length?lines.reduce((sum,value)=>sum+value,0)/lines.length:null};
+ });
  gameFlowCaptureInFlight=true;
  try{
-  const response=await fetch("/api/research-router?action=game-flow-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({games:liveGames})});
+  const response=await fetch("/api/research-router?action=game-flow-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({games:enrichedGames})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||"Game-flow capture failed");
   if(result.inserted&&$("modelResearchStatus"))$("modelResearchStatus").textContent=result.inserted+" NCAA game-flow observation(s) saved · "+new Date().toLocaleTimeString();
  }catch(error){console.warn("NCAA game-flow capture:",error.message);}
