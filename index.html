@@ -725,7 +725,7 @@ let liveSignalCards = [];
 document.querySelectorAll("#liveSignalFilters [data-filter]").forEach(button=>button.addEventListener("click",()=>{
  liveSignalFilter=button.dataset.filter;
  document.querySelectorAll("#liveSignalFilters [data-filter]").forEach(item=>item.classList.toggle("active",item===button));
- $("floatingFilterSummary").textContent=button.textContent.replace(/\\s+\\d+$/,"").trim();
+ $("floatingFilterSummary").textContent=button.textContent.replace(/\s+\d+$/,"").trim();
  $("floatingFilterMenu").hidden=true;$("floatingFilterToggle").setAttribute("aria-expanded","false");
  renderFilteredLiveGames();
 }));
