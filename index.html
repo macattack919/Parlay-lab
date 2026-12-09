@@ -1063,7 +1063,7 @@ async function runRefreshCycle({forceAll=false}={}){
 async function loadLive(){return runRefreshCycle({forceAll:true});}
 async function refreshAllData(){return runRefreshCycle({forceAll:true});}
 async function loadOdds(){return runRefreshCycle({forceAll:true});}
-$("refreshLive").addEventListener("click",loadLive);
+// The inline Live Intelligence refresh button was replaced by the floating control.
 $("floatingRefresh").addEventListener("click",refreshAllData);
 setInterval(()=>{if(!document.hidden)runRefreshCycle();},15000);
 
