@@ -27,6 +27,9 @@ jobs:
           node --check lib/market-research-db.js
           node --check lib/paper-routes.js
           node --check lib/research-routes.js
+          node --check lib/game-flow-metrics.js
+          node --check lib/game-flow-db.js
+          node --check lib/game-flow-routes.js
       - name: Check dashboard JavaScript syntax
         run: |
           node <<'NODE'
