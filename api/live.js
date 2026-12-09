@@ -1,5 +1,6 @@
 import { buildLiveContext, buildScoreboardStatus } from "../lib/live-context.js";
 import { projectLiveTotal, projectHalfTeamTotals, evaluateLateGameOverPotential } from "../lib/total-model.js";
+import { summarizePlayFlow } from "../lib/game-flow-metrics.js";
 
 const SITE_BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball";
 const CORE_BASE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball";
@@ -133,7 +134,8 @@ export default async function handler(req, res) {
         awayTimeouts: scoreboardStatus?.away?.timeouts?.remaining
       });
       return {
-        id, league: "ncaa", state: "in", matchup: `${away.name} at ${home.name}`,
+        id, league: "ncaa", state: "in", date: event.date || null, matchup: `${away.name} at ${home.name}`,
+        flow: summarizePlayFlow({ plays, homeTeamId: home.id, awayTeamId: away.id, period, clock }),
         status: event.status?.type?.shortDetail || event.status?.type?.description || "LIVE",
         period, clock, home, away, updated: new Date().toISOString(),
         context, scoreboardStatus, projection, halfProjection, lateGameOverPotential,
