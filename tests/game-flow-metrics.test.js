@@ -30,6 +30,7 @@ test("summarizes scoring runs, recent points and period events", () => {
 
 test("builds pace and efficiency only when possession inputs are available", () => {
   const game = {
+    period: 2, clock: "20:00",
     home: { score: 40, stats: { fieldGoals: "15-30", threePointFieldGoals: "5-12", freeThrows: "5-8", offensiveRebounds: "4", turnovers: "6" } },
     away: { score: 35, stats: { fieldGoals: "13-29", threePointFieldGoals: "4-11", freeThrows: "5-7", offensiveRebounds: "3", turnovers: "7" } },
     context: { remainingMinutes: 20 }
