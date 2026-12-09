@@ -217,6 +217,15 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
     <div class="metric"><label>AVG PROJECTION ERROR</label><strong id="researchProjectionError">—</strong><small>Absolute points</small></div>
    </div>
    <div class="notice">Research only · The existing live model and signal thresholds are unchanged. Initial collection occurs while this app is open; free Vercel Hobby does not support minute-by-minute Cron collection.</div>
+   <h3 style="margin:18px 0 7px">NCAA GAME-FLOW RESEARCH</h3>
+   <div class="sub">Live observations are saved independently of sportsbook checkpoint snapshots. Each game is sampled at most once every two minutes.</div>
+   <div class="metrics" style="margin:12px 0">
+    <div class="metric"><label>FLOW SNAPSHOTS</label><strong id="gameFlowSnapshotCount">0</strong><small>Persisted observations</small></div>
+    <div class="metric"><label>GAMES TRACKED</label><strong id="gameFlowGameCount">0</strong><small>Distinct NCAA games</small></div>
+    <div class="metric"><label>COMPLETED GAMES</label><strong id="gameFlowCompletedCount">0</strong><small>Finals in research store</small></div>
+    <div class="metric"><label>LAST FLOW CAPTURE</label><strong id="gameFlowLastCapture">—</strong><small>Most recent observation</small></div>
+   </div>
+   <div class="sub">Captured features include estimated possessions, pace per 40 minutes, points per possession, effective field-goal percentage, three-point attempt rate, free-throw rate, turnover rate, offensive rebounds, scoring runs, recent scoring and droughts. Missing source statistics remain null rather than being fabricated.</div>
    <h3 style="margin:18px 0 7px">OVER threshold comparison</h3><div class="sub">Model edge at or above each threshold. Accuracy excludes pushes.</div>
    <div id="researchOverTable" class="games" style="margin-top:8px"><div class="empty">Waiting for graded samples.</div></div>
    <h3 style="margin:18px 0 7px">UNDER threshold comparison</h3><div class="sub">Model edge at or below the negative threshold. Accuracy excludes pushes.</div>
@@ -1022,6 +1031,7 @@ async function runRefreshCycle({forceAll=false}={}){
    // Commit the latest snapshots, then render the single unified Live Intelligence board.
 
   if(window.latestOddsData)renderOdds(window.latestOddsData);
+  if(window.latestLiveData)captureGameFlowResearch();
   if(window.latestLiveData&&window.latestOddsData){
    maybeRunPaperEngine(window.latestLiveData);
    captureResearchSnapshots();
@@ -1216,6 +1226,19 @@ async function captureResearchSnapshots(){
  try{const response=await fetch("/api/research-router?action=capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({snapshots})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Snapshot save failed");if($("modelResearchStatus"))$("modelResearchStatus").textContent=result.inserted+" new checkpoint snapshot(s) saved · "+new Date().toLocaleTimeString();}
  catch(error){console.warn("Research snapshot capture:",error.message);}finally{researchCaptureInFlight=false;}
 }
+let gameFlowCaptureInFlight=false;
+async function captureGameFlowResearch(){
+ if(gameFlowCaptureInFlight||!window.latestLiveData)return;
+ const liveGames=(window.latestLiveData.games||[]).filter(game=>!game.error&&game.state==="in"&&game.home&&game.away);
+ if(!liveGames.length)return;
+ gameFlowCaptureInFlight=true;
+ try{
+  const response=await fetch("/api/research-router?action=game-flow-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({games:liveGames})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"Game-flow capture failed");
+  if(result.inserted&&$("modelResearchStatus"))$("modelResearchStatus").textContent=result.inserted+" NCAA game-flow observation(s) saved · "+new Date().toLocaleTimeString();
+ }catch(error){console.warn("NCAA game-flow capture:",error.message);}
+ finally{gameFlowCaptureInFlight=false;}
+}
 async function gradeResearchResults(scoreboardGames){
  if(researchGradeInFlight)return;
  const completed=(scoreboardGames||[]).filter(game=>String(game.state||"").toLowerCase()==="post"&&researchNumber(game.home?.score)!==null&&researchNumber(game.away?.score)!==null).map(game=>({gameId:String(game.id),homeScore:researchNumber(game.home.score),awayScore:researchNumber(game.away.score)}));
@@ -1237,6 +1260,10 @@ async function loadModelResearch(){
   $("researchGradedCount").textContent=Number(status.graded||0).toLocaleString();$("researchProjectionError").textContent=stats.averageProjectionError===null?"—":stats.averageProjectionError;
   $("researchPendingCount").textContent=Number(status.pending||0).toLocaleString();$("researchLastCapture").textContent=status.last_capture?new Date(status.last_capture).toLocaleString():"—";
   renderResearchThresholdTable("researchOverTable",stats.over||[]);renderResearchThresholdTable("researchUnderTable",stats.under||[]);
+  try{
+   const flowResponse=await fetch("/api/research-router?action=game-flow-status&_ts="+Date.now(),{cache:"no-store"}),flowData=await flowResponse.json();
+   if(flowResponse.ok){const flow=flowData.status||{};$("gameFlowSnapshotCount").textContent=Number(flow.snapshots||0).toLocaleString();$("gameFlowGameCount").textContent=Number(flow.games_with_flow||0).toLocaleString();$("gameFlowCompletedCount").textContent=Number(flow.completed_games||0).toLocaleString();$("gameFlowLastCapture").textContent=flow.last_capture?new Date(flow.last_capture).toLocaleTimeString():"—";}
+  }catch(flowError){console.warn("Game-flow research status:",flowError.message);}
   $("modelResearchStatus").textContent="Neon database connected · Updated "+new Date(data.updated).toLocaleTimeString();
  }catch(error){$("modelResearchStatus").textContent="Research database unavailable: "+error.message;}finally{researchStatsInFlight=false;}
 }
