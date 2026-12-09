@@ -39,3 +39,15 @@ test("builds pace and efficiency only when possession inputs are available", () 
   assert.ok(flow.estimatedPacePer40 > 0);
   assert.ok(flow.combinedPointsPerPossession > 0);
 });
+
+test("uses overtime elapsed time when calculating pace per 40", () => {
+  const game = {
+    period: 3, clock: "04:00",
+    home: { score: 44, stats: { fieldGoals: "16-32", threePointFieldGoals: "5-13", freeThrows: "7-9", offensiveRebounds: "4", turnovers: "5" } },
+    away: { score: 42, stats: { fieldGoals: "15-31", threePointFieldGoals: "4-12", freeThrows: "8-10", offensiveRebounds: "3", turnovers: "6" } },
+    context: { remainingMinutes: 4 }
+  };
+  const flow = buildGameFlowSnapshot(game);
+  assert.equal(flow.elapsedMinutes, 41);
+  assert.ok(flow.estimatedPacePer40 > 0);
+});
