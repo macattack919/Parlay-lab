@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { americanToImpliedProbability, evaluatePaperCandidates, gradePaperBet, normalCdf } from "../lib/paper-betting-engine.js";
+import { normalizeOddsEvents } from "../lib/market-intelligence.js";
 test("American odds and normal CDF are sensible",()=>{
   assert.equal(americanToImpliedProbability(-110),110/210); assert.equal(americanToImpliedProbability(100),0.5);
   assert.ok(Math.abs(normalCdf(0)-0.5)<0.00001); assert.ok(normalCdf(-2)<0.03&&normalCdf(2)>0.97);
@@ -40,4 +41,35 @@ test("settlement handles wins, losses, pushes and American prices",()=>{
   assert.deepEqual(gradePaperBet({side:"under",line:140.5,finalTotal:130,price:-110}),{result:"win",profitUnits:0.9091});
   assert.deepEqual(gradePaperBet({side:"over",line:140.5,finalTotal:130,price:100}),{result:"loss",profitUnits:-1});
   assert.deepEqual(gradePaperBet({side:"over",line:140.5,finalTotal:140.5,price:-110}),{result:"push",profitUnits:0});
+});
+test("PropLine-style odds events normalize and match ESPN games by school names",()=>{
+  const games=[{
+    id:"espn-123",league:"ncaa",state:"in",matchup:"Arkansas-Pine Bluff at Southeast Missouri State",
+    home:{name:"Southeast Missouri State",score:60},away:{name:"Arkansas-Pine Bluff",score:55},
+    projection:{total:125,currentTotal:115,method:"possessions_efficiency"}
+  }];
+  const oddsEvents=[{
+    id:"prop-999",home_team:"Southeast Missouri State Redhawks",away_team:"Arkansas-Pine Bluff Golden Lions",live:true,
+    bookmakers:[{key:"fanduel",markets:[{key:"totals",period:"full",line_type:"main",outcomes:[
+      {name:"under",point:145.5,price:-110},{name:"over",point:145.5,price:-110}
+    ]}]}]
+  }];
+  const markets=normalizeOddsEvents(oddsEvents,"ncaa");
+  const result=evaluatePaperCandidates({games,markets});
+  assert.equal(markets.length,2);
+  assert.equal(result.diagnostics.eligibleMarketRows,2);
+  assert.equal(result.diagnostics.matchedByTeams,2);
+  assert.equal(result.diagnostics.unmatchedMarkets,0);
+  assert.equal(result.evaluated,2);
+  assert.equal(result.qualified.length,1);
+  assert.equal(result.qualified[0].eventId,"espn-123");
+});
+test("paper evaluator reports why odds markets are not evaluated",()=>{
+  const result=evaluatePaperCandidates({games:[],markets:[{
+    eventId:"missing",league:"ncaa",live:true,marketType:"game_total",lineType:"main",period:"full",
+    side:"under",line:145.5,price:-110,bookmaker:"fanduel",homeTeam:"Home",awayTeam:"Away"
+  }]});
+  assert.equal(result.evaluated,0);
+  assert.equal(result.diagnostics.eligibleMarketRows,1);
+  assert.equal(result.diagnostics.unmatchedMarkets,1);
 });
