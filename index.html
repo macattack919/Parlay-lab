@@ -844,7 +844,6 @@ function renderLiveGames(data) {
  $("countGreen").textContent=rendered.filter(card=>card.signal==="GREEN").length;
  $("countYellow").textContent=rendered.filter(card=>card.signal==="YELLOW").length;
  $("countRed").textContent=rendered.filter(card=>card.signal==="RED").length;
- $("floatingFilterSummary").textContent=liveSignalFilter==="ALL"?"ALL":liveSignalFilter;
  renderFilteredLiveGames();
 }
 
