@@ -53,7 +53,7 @@ if(liveCount>0){
   });
   evaluationSummary={skipped:false,league:"ncaa",liveGames:liveGames.length,liveOddsEvents:liveOddsEvents.length,
     evaluated:evaluation.evaluation?.evaluated??0,qualified:evaluation.evaluation?.qualifiedCount??0,
-    matching:evaluation.evaluation?.matching??null,
+    diagnostics:evaluation.evaluation?.diagnostics??null,
     inserted:evaluation.saved?.inserted??0,duplicates:evaluation.saved?.duplicates??0,
     openBets:evaluation.status?.open_bets??null,breakdown:evaluation.breakdown??[]};
 }
