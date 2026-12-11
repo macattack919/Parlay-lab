@@ -197,3 +197,48 @@ test("uses ESPN fouls-to-give for NBA bonus status when bonusState is absent", (
   assert.equal(result.home.bonus, "B");
   assert.equal(result.away.bonus, null);
 });
+
+
+test("classifies recent scoring pace as accelerating when the latest three minutes outscore the prior three", () => {
+  const result = buildLiveContext({
+    league: "ncaa", period: 2, clock: "10:00",
+    plays: [
+      { sequence: 1, period: 2, clock: "15:00", scoringPlay: true, points: 2 },
+      { sequence: 2, period: 2, clock: "14:00", scoringPlay: true, points: 2 },
+      { sequence: 3, period: 2, clock: "12:30", scoringPlay: true, points: 3 },
+      { sequence: 4, period: 2, clock: "11:30", scoringPlay: true, points: 3 },
+      { sequence: 5, period: 2, clock: "10:30", scoringPlay: true, points: 2 }
+    ]
+  });
+  assert.equal(result.scoringTrend.direction, "up");
+  assert.equal(result.scoringTrend.recentPointsPerMinute, 2.67);
+  assert.equal(result.scoringTrend.priorPointsPerMinute, 1.33);
+});
+
+test("classifies recent scoring pace as slowing when the latest three minutes trail the prior three", () => {
+  const result = buildLiveContext({
+    league: "ncaa", period: 2, clock: "10:00",
+    plays: [
+      { sequence: 1, period: 2, clock: "15:00", scoringPlay: true, points: 3 },
+      { sequence: 2, period: 2, clock: "14:00", scoringPlay: true, points: 3 },
+      { sequence: 3, period: 2, clock: "12:30", scoringPlay: true, points: 2 }
+    ]
+  });
+  assert.equal(result.scoringTrend.direction, "down");
+});
+
+test("keeps scoring momentum neutral when the recent change is small or there is insufficient elapsed time", () => {
+  const early = buildLiveContext({
+    league: "ncaa", period: 1, clock: "18:00",
+    plays: [{ sequence: 1, period: 1, clock: "19:00", scoringPlay: true, points: 2 }]
+  });
+  assert.equal(early.scoringTrend.direction, "neutral");
+  const steady = buildLiveContext({
+    league: "ncaa", period: 2, clock: "10:00",
+    plays: [
+      { sequence: 1, period: 2, clock: "15:00", scoringPlay: true, points: 2 },
+      { sequence: 2, period: 2, clock: "12:00", scoringPlay: true, points: 2 }
+    ]
+  });
+  assert.equal(steady.scoringTrend.direction, "neutral");
+});
