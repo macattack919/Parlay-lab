@@ -46,13 +46,13 @@ if(liveCount>0){
   if(String(liveData.league||"").toLowerCase()!=="ncaa"||String(oddsData.sport||"")!=="basketball_ncaab")
     throw new Error("League guard failed: live data and odds must both be NCAA men's basketball.");
   const liveGames=(liveData.games||[]).filter(game=>game&&!game.error&&game.state==="in"&&game.league==="ncaa"&&game.projection);
-  const liveOddsEvents=(oddsData.events||[]).filter(event=>event.live===true);
+  const liveOddsEvents=oddsData.events||[];
   const evaluation=await request("/api/paper-router?action=evaluate",{
     method:"POST",headers:{Authorization:`Bearer ${secret}`},
     body:JSON.stringify({games:liveGames,oddsEvents:liveOddsEvents})
   });
   evaluationSummary={skipped:false,league:"ncaa",liveGames:liveGames.length,liveOddsEvents:liveOddsEvents.length,
-    evaluated:evaluation.evaluation?.evaluated??0,qualified:evaluation.evaluation?.qualifiedCount??0,
+    evaluated:evaluation.evaluation?.evaluated??0,qualified:evaluation.evaluation?.qualifiedCount??0,watch:evaluation.evaluation?.watchCount??0,
     diagnostics:evaluation.evaluation?.diagnostics??null,
     inserted:evaluation.saved?.inserted??0,duplicates:evaluation.saved?.duplicates??0,
     openBets:evaluation.status?.open_bets??null,breakdown:evaluation.breakdown??[]};
