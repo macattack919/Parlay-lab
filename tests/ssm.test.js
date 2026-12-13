@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { evaluateSSM } from "../lib/ssm.js";
+import { evaluateLiveSignals } from "../lib/live-signals.js";
 
 function makePlays({homeRecent=12,awayRecent=12,homePrior=3,awayPrior=3}={}) {
   const plays=[];
@@ -28,4 +29,29 @@ test("does not trigger when only one team has a scoring peak",()=>{
 test("requires six minutes of current-game history",()=>{
   const result=evaluateSSM({plays:makePlays(),homeTeamId:"H",awayTeamId:"A",homeScore:30,awayScore:30,period:1,clock:"16:00",remainingMinutes:24});
   assert.equal(result.detected,false);
+});
+
+
+function signalFixture({regressionGap=8,regressionProjection=150,marketLine=156}={}) {
+  const now=Date.parse("2026-12-13T20:00:00Z");
+  const game={
+    id:"ssm-game",matchup:"Away at Home",period:2,clock:"10:00",
+    home:{score:58},away:{score:46},
+    context:{ssm:{
+      detected:true,home:{recentRate:4,priorRate:1},away:{recentRate:4,priorRate:1},
+      peakProjection:170,regressionProjection,regressionGap
+    }}
+  };
+  return evaluateLiveSignals({
+    game,marketLine,projection:{elapsedMinutes:30,remainingMinutes:10,total:145},
+    marketUpdatedAt:new Date(now-30000).toISOString(),now
+  }).find(item=>item.id==="ssm");
+}
+test("SSM distinguishes detected, under-watch and actionable under states",()=>{
+  assert.equal(signalFixture({regressionGap:2}).label,"SSM DETECTED");
+  assert.equal(signalFixture({regressionGap:8,marketLine:152}).label,"SSM UNDER WATCH");
+  const signal=signalFixture({regressionGap:8,marketLine:156});
+  assert.equal(signal.label,"SSM UNDER SIGNAL");
+  assert.equal(signal.pick,"UNDER");
+  assert.equal(signal.regressionEdge,6);
 });
