@@ -10,12 +10,12 @@ function makePlays({homeRecent=12,awayRecent=12,homePrior=3,awayPrior=3}={}) {
     while(left>=3){add(teamId,minute+":00",3);left-=3;}
     if(left>0)add(teamId,minute+":30",left);
   };
-  distribute("H",homePrior,14); distribute("A",awayPrior,14);
-  distribute("H",homeRecent,17); distribute("A",awayRecent,17);
+  distribute("H",homePrior,17); distribute("A",awayPrior,17);
+  distribute("H",homeRecent,14); distribute("A",awayRecent,14);
   return plays;
 }
 test("detects simultaneous current-game scoring peaks",()=>{
-  const result=evaluateSSM({plays:makePlays(),homeTeamId:"H",awayTeamId:"A",homeScore:30,awayScore:30,period:1,clock:"17:00",remainingMinutes:23});
+  const result=evaluateSSM({plays:makePlays(),homeTeamId:"H",awayTeamId:"A",homeScore:30,awayScore:30,period:1,clock:"14:00",remainingMinutes:34});
   assert.equal(result.detected,true);
   assert.equal(result.status,"UNDER_WATCH");
   assert.ok(result.home.recentRate>result.home.priorRate);
