@@ -455,30 +455,36 @@ function renderAlternatePace(current,remaining,observed,key,windows,game){
  const pace=Number.isFinite(target)&&target>0&&validRemaining?needed/Number(remaining):null;
  const validObserved=observed!==null&&observed!==undefined&&Number.isFinite(Number(observed));
  const five=windows?.fiveMinutes,three=windows?.threeMinutes;
- const trend=(team)=>{
-  if(!five||!three)return {arrow:"",color:"var(--muted)"};
+ const trend=team=>{
+  if(!five||!three)return {arrow:"—",color:"var(--muted)"};
   const fiveRate=Number(five[team])/5,threeRate=Number(three[team])/3;
-  if(!Number.isFinite(fiveRate)||!Number.isFinite(threeRate))return {arrow:"",color:"var(--muted)"};
+  if(!Number.isFinite(fiveRate)||!Number.isFinite(threeRate))return {arrow:"—",color:"var(--muted)"};
   if(threeRate>fiveRate+0.12)return {arrow:"↑",color:"#55d58a"};
   if(threeRate<fiveRate-0.12)return {arrow:"↓",color:"#ef777e"};
   return {arrow:"→",color:"#f4d58d"};
  };
- const awayName=esc(game?.away?.name||"Away"),homeName=esc(game?.home?.name||"Home");
- const teamTrend=(name,team)=>{
+ const teamRow=(name,team)=>{
   const t=trend(team),fivePts=five?Number(five[team]):null,threePts=three?Number(three[team]):null;
-  return '<span style="white-space:nowrap"><b>'+name+'</b> <span style="color:var(--muted)">5m:</span> '+(fivePts===null?'—':fivePts+' pts')+' <span style="font-size:17px;font-weight:900;color:'+t.color+'">'+t.arrow+'</span>'+(threePts===null?'':' <span style="font-size:10px;color:var(--muted)">(3m: '+threePts+')</span>')+'</span>';
+  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #29445e;min-width:0">'+
+   '<div style="font-size:12px;line-height:1.35;font-weight:800;color:#a3b4c7;min-width:0;overflow-wrap:anywhere">'+name+'</div>'+
+   '<div style="font-size:12px;line-height:1.4;font-weight:900;color:var(--text);text-align:right;flex:0 0 auto">'+
+    '<span style="color:#a3b4c7">5m:</span> '+(fivePts===null?'—':fivePts+' pts')+
+    ' <span style="font-size:19px;color:'+t.color+'">'+t.arrow+'</span>'+
+    (threePts===null?'':' <span style="font-size:10px;color:var(--muted);font-weight:700">(3m: '+threePts+')</span>')+
+   '</div></div>';
  };
- const flowPanel='<div style="width:100%;box-sizing:border-box;margin-top:12px;padding:12px 13px;border:1px solid #29445e;border-radius:10px;background:#0b2031">'+
-  '<div style="font-size:11px;letter-spacing:1.7px;font-weight:900;color:#93a9bf;margin-bottom:10px">GAME FLOW READ</div>'+
-  '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:8px">'+
-   '<div style="font-size:11px;line-height:1.4;color:#a3b4c7;font-weight:800">Scoring trend · Away / Home</div>'+
-   '<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;text-align:right;font-size:12px;font-weight:800">'+teamTrend(awayName,"away")+' <span style="color:#61778b">/</span> '+teamTrend(homeName,"home")+'</div>'+
-  '</div></div>';
- const alt='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #29445e">'+
+ const awayName=esc(game?.away?.name||"Away"),homeName=esc(game?.home?.name||"Home");
+ const flowPanel='<section style="display:block;flex:0 0 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-top:12px;padding:12px 13px;border:1px solid #29445e;border-radius:10px;background:#0b2031">'+
+  '<div style="font-size:11px;letter-spacing:1.7px;font-weight:900;color:#93a9bf;margin-bottom:8px">GAME FLOW READ</div>'+
+  '<div style="font-size:11px;line-height:1.4;color:#a3b4c7;font-weight:800;margin-bottom:7px">Scoring trend · Away / Home</div>'+
+  teamRow(awayName,"away")+teamRow(homeName,"home")+'</section>';
+ const alt='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;min-width:0;box-sizing:border-box;margin-top:9px;padding-top:8px;border-top:1px solid #29445e">'+
   '<label style="font-size:10px;color:var(--muted);white-space:nowrap">ALT TOTAL <input class="alt-pace-target" data-game-key="'+esc(key)+'" data-current="'+current+'" data-remaining="'+remaining+'" type="number" min="0" step="0.5" placeholder="145.5" value="'+esc(value)+'" style="width:88px;margin-left:5px;padding:6px 7px;border-radius:6px;background:#10283d;color:#e8f2fa;border:1px solid #41617a"></label>'+
   '<span class="sub" id="'+id+'">'+(pace===null?'Enter a total':needed<=0?'Already reached':'<span class="pace-highlight">'+pace.toFixed(2)+'</span> required pts/min')+'</span>'+
   '<span class="sub alt-current-pace">Current pace '+(validObserved?'<span class="pace-highlight">'+Number(observed).toFixed(2)+'</span> pts/min':'—')+'</span></div>';
- return alt+flowPanel;
+ // A single full-width column prevents the controls and Game Flow Read panel
+ // from becoming side-by-side flex items on narrow mobile screens.
+ return '<div style="display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;max-width:100%;min-width:0;box-sizing:border-box">'+alt+flowPanel+'</div>';
 }
 document.addEventListener("input",event=>{
  const input=event.target.closest(".alt-pace-target");
