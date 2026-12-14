@@ -60,7 +60,7 @@ function getPlayerStats(summary, teamId) {
   }
   return players;
 }
-function buildLineup(players, plays, teamId) {
+function buildLineup(players, plays, teamId, period) {
   const roster = players || [];
   const starters = roster.filter(player => (player.starter === true || String(player.starter).toLowerCase() === "true") && player.id);
   const playerIds = new Set(roster.map(player => String(player.id)));
@@ -81,17 +81,18 @@ function buildLineup(players, plays, teamId) {
       onCourt.delete(leaving.id); onCourt.add(entering.id); substitutionsApplied++;
     } else substitutionsUnresolved++;
   }
-  const valid = starters.length === 5 && onCourt.size === 5 && substitutionsUnresolved === 0;
+  const missingSubstitutionEvidence = Number(period) >= 2 && substitutionsDetected === 0;
+  const valid = starters.length === 5 && onCourt.size === 5 && substitutionsUnresolved === 0 && !missingSubstitutionEvidence;
   return {
     available: valid,
-    status: starters.length !== 5 ? "starting-five-unconfirmed" : substitutionsUnresolved ? "substitutions-unconfirmed" : onCourt.size === 5 ? "live-lineup-tracked" : "lineup-unconfirmed",
-    starterCount: starters.length, substitutionsDetected, substitutionsApplied, substitutionsUnresolved,
+    status: starters.length !== 5 ? "starting-five-unconfirmed" : missingSubstitutionEvidence ? "no-substitution-evidence" : substitutionsUnresolved ? "substitutions-unconfirmed" : onCourt.size === 5 ? "live-lineup-tracked" : "lineup-unconfirmed",
+    starterCount: starters.length, substitutionsDetected, substitutionsApplied, substitutionsUnresolved, missingSubstitutionEvidence,
     starters: starters.map(p => String(p.id)), onCourt: valid ? [...onCourt] : []
   };
 }
-function lineupData(summary, plays, homeId, awayId) {
+function lineupData(summary, plays, homeId, awayId, period) {
   const homePlayers = getPlayerStats(summary, homeId), awayPlayers = getPlayerStats(summary, awayId);
-  const home = buildLineup(homePlayers, plays, homeId), away = buildLineup(awayPlayers, plays, awayId);
+  const home = buildLineup(homePlayers, plays, homeId, period), away = buildLineup(awayPlayers, plays, awayId, period);
   return {
     homePlayers, awayPlayers,
     lineupTracking: {
@@ -160,10 +161,10 @@ export default async function handler(req, res) {
       const plays = (summary.plays || []).map(mapPlay);
       const homeStats = mapStats(summary, homeComp.id);
       const awayStats = mapStats(summary, awayComp.id);
-      const lineups = lineupData(summary, summary.plays || [], homeComp.id, awayComp.id);
+      const period = num(event.status?.period) || 0;
+      const lineups = lineupData(summary, summary.plays || [], homeComp.id, awayComp.id, period);
       const home = { id: String(homeComp.id), name: homeComp.team?.location || homeComp.team?.displayName || homeComp.team?.name || "Home", score: num(homeComp.score) ?? 0, stats: homeStats };
       const away = { id: String(awayComp.id), name: awayComp.team?.location || awayComp.team?.displayName || awayComp.team?.name || "Away", score: num(awayComp.score) ?? 0, stats: awayStats };
-      const period = num(event.status?.period) || 0;
       const clock = event.status?.displayClock || "";
       const homeSituation = situation ? situationTeam(situation.homeTimeouts, situation.homeFouls) : null;
       const awaySituation = situation ? situationTeam(situation.awayTimeouts, situation.awayFouls) : null;
