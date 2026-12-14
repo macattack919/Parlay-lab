@@ -1,7 +1,7 @@
 import { buildLiveContext, buildScoreboardStatus } from "../lib/live-context.js";
 import { projectLiveTotal, projectHalfTeamTotals, evaluateLateGameOverPotential } from "../lib/total-model.js";
 import { evaluateSSM } from "../lib/ssm.js";
-import { buildScoringWindows } from "../lib/scoring-windows.js";
+import { buildScoringWindows, buildScoringPaceTimeline } from "../lib/scoring-windows.js";
 
 const SITE_BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball";
 const CORE_BASE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball";
@@ -179,6 +179,9 @@ export default async function handler(req, res) {
         remainingMinutes: context.remainingMinutes
       });
       context.scoringWindows = buildScoringWindows({
+        plays, homeTeamId: home.id, awayTeamId: away.id, period, clock
+      });
+      context.scoringPaceTimeline = buildScoringPaceTimeline({
         plays, homeTeamId: home.id, awayTeamId: away.id, period, clock
       });
       const scoreboardStatus = situation ? buildScoreboardStatus({
