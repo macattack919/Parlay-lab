@@ -447,23 +447,38 @@ function oddsBoardSignal(event, score){
  return {key:"YELLOW",label:"WATCH",color:"#f4d58d",reason:"GFI projection is within 5 points of the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
 }
 const alternatePaceTargets={};
-function renderAlternatePace(current,remaining,observed,key,windows){
+function renderAlternatePace(current,remaining,observed,key,windows,game){
  const value=alternatePaceTargets[key]??"";
  const id="altPaceResult-"+key.replace(/[^a-zA-Z0-9_-]/g,"");
  const target=Number(value),needed=target-current;
  const validRemaining=Number.isFinite(Number(remaining))&&Number(remaining)>0;
  const pace=Number.isFinite(target)&&target>0&&validRemaining?needed/Number(remaining):null;
  const validObserved=observed!==null&&observed!==undefined&&Number.isFinite(Number(observed));
- const windowLine=(label,w)=>'<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.5"><span style="color:var(--muted);font-weight:800">'+label+'</span><strong style="color:var(--text)">'+(w?Number(w.total)+' pts':'—')+'</strong></div>'+
-  (w?'<div style="font-size:9px;color:var(--muted);line-height:1.4">A '+Number(w.away)+' · H '+Number(w.home)+'</div>':'');
- const pacePanel='<div style="margin-left:auto;min-width:118px;max-width:150px;padding:7px 9px;border:1px solid #294c65;border-radius:8px;background:#0b2031">'+
-  '<div style="font-size:9px;letter-spacing:1px;font-weight:900;color:#8bdcf0;margin-bottom:3px">LIVE SCORING PACE</div>'+
-  windowLine('LAST 5 MIN',windows?.fiveMinutes)+
-  windowLine('LAST 3 MIN',windows?.threeMinutes)+'</div>';
- return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #29445e">'+
+ const five=windows?.fiveMinutes,three=windows?.threeMinutes;
+ const trend=(team)=>{
+  if(!five||!three)return {arrow:"",color:"var(--muted)"};
+  const fiveRate=Number(five[team])/5,threeRate=Number(three[team])/3;
+  if(!Number.isFinite(fiveRate)||!Number.isFinite(threeRate))return {arrow:"",color:"var(--muted)"};
+  if(threeRate>fiveRate+0.12)return {arrow:"↑",color:"#55d58a"};
+  if(threeRate<fiveRate-0.12)return {arrow:"↓",color:"#ef777e"};
+  return {arrow:"→",color:"#f4d58d"};
+ };
+ const awayName=esc(game?.away?.name||"Away"),homeName=esc(game?.home?.name||"Home");
+ const teamTrend=(name,team)=>{
+  const t=trend(team),fivePts=five?Number(five[team]):null,threePts=three?Number(three[team]):null;
+  return '<span style="white-space:nowrap"><b>'+name+'</b> <span style="color:var(--muted)">5m:</span> '+(fivePts===null?'—':fivePts+' pts')+' <span style="font-size:17px;font-weight:900;color:'+t.color+'">'+t.arrow+'</span>'+(threePts===null?'':' <span style="font-size:10px;color:var(--muted)">(3m: '+threePts+')</span>')+'</span>';
+ };
+ const flowPanel='<div style="width:100%;box-sizing:border-box;margin-top:12px;padding:12px 13px;border:1px solid #29445e;border-radius:10px;background:#0b2031">'+
+  '<div style="font-size:11px;letter-spacing:1.7px;font-weight:900;color:#93a9bf;margin-bottom:10px">GAME FLOW READ</div>'+
+  '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:8px">'+
+   '<div style="font-size:11px;line-height:1.4;color:#a3b4c7;font-weight:800">Scoring trend · Away / Home</div>'+
+   '<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;text-align:right;font-size:12px;font-weight:800">'+teamTrend(awayName,"away")+' <span style="color:#61778b">/</span> '+teamTrend(homeName,"home")+'</div>'+
+  '</div></div>';
+ const alt='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #29445e">'+
   '<label style="font-size:10px;color:var(--muted);white-space:nowrap">ALT TOTAL <input class="alt-pace-target" data-game-key="'+esc(key)+'" data-current="'+current+'" data-remaining="'+remaining+'" type="number" min="0" step="0.5" placeholder="145.5" value="'+esc(value)+'" style="width:88px;margin-left:5px;padding:6px 7px;border-radius:6px;background:#10283d;color:#e8f2fa;border:1px solid #41617a"></label>'+
   '<span class="sub" id="'+id+'">'+(pace===null?'Enter a total':needed<=0?'Already reached':'<span class="pace-highlight">'+pace.toFixed(2)+'</span> required pts/min')+'</span>'+
-  '<span class="sub alt-current-pace">Current pace '+(validObserved?'<span class="pace-highlight">'+Number(observed).toFixed(2)+'</span> pts/min':'—')+'</span>'+pacePanel+'</div>';
+  '<span class="sub alt-current-pace">Current pace '+(validObserved?'<span class="pace-highlight">'+Number(observed).toFixed(2)+'</span> pts/min':'—')+'</span></div>';
+ return alt+flowPanel;
 }
 document.addEventListener("input",event=>{
  const input=event.target.closest(".alt-pace-target");
@@ -815,7 +830,7 @@ function renderLiveGames(data) {
    '<div class="total-focus-cell current"><small>CURRENT SCORE TOTAL</small><strong>'+current+'</strong></div>'+
    '<div class="total-focus-cell projected"><small>GFI PROJECTED FINAL</small><strong>'+(Number.isFinite(Number(p.total))?Number(p.total).toFixed(1):'—')+'</strong></div>'+
    '<div class="total-focus-cell market"><small>SPORTSBOOK LIVE FULL-GAME TOTALS</small>'+(lines?'<div class="book-lines">'+lines.map(line=>'<span class="book-chip">'+esc(line.book)+' <b>'+line.point+'</b></span>').join('')+'</div>':'<div class="sub" style="margin-top:6px">Waiting for FanDuel / DraftKings line</div>')+'</div>'+
-   '<div class="total-focus-note">Model vs market: <span class="pace-highlight">'+(edge===null?'—':(edge>0?'+':'')+edge.toFixed(1)+' pts')+'</span> · Remaining possessions <span class="pace-highlight">'+(Number.isFinite(Number(p.projectedRemainingPossessions))?Number(p.projectedRemainingPossessions).toFixed(1)+' per team':'—')+'</span> · Combined PPP <span class="pace-highlight">'+(Number.isFinite(Number(p.combinedPPP))?Number(p.combinedPPP).toFixed(2):'—')+'</span> · Market needed PPP <span class="pace-highlight">'+(Number(p.projectedRemainingPossessions)>0?((Number(consensusLine)-current)/Number(p.projectedRemainingPossessions)).toFixed(2):'—')+'</span> · Needed <span class="pace-highlight">'+(neededPace===null?'—':neededPace.toFixed(2))+' pts/min</span> · Scoring pace <span class="pace-highlight">'+(scoringPace===null?'—':scoringPace.toFixed(2)+' pts/min')+'</span>'+momentumArrow+'</div>'+renderAlternatePace(current,remaining,scoringPace,gameWatchKey(g.away?.name,g.home?.name),c.scoringWindows)+'</div>';
+   '<div class="total-focus-note">Model vs market: <span class="pace-highlight">'+(edge===null?'—':(edge>0?'+':'')+edge.toFixed(1)+' pts')+'</span> · Remaining possessions <span class="pace-highlight">'+(Number.isFinite(Number(p.projectedRemainingPossessions))?Number(p.projectedRemainingPossessions).toFixed(1)+' per team':'—')+'</span> · Combined PPP <span class="pace-highlight">'+(Number.isFinite(Number(p.combinedPPP))?Number(p.combinedPPP).toFixed(2):'—')+'</span> · Market needed PPP <span class="pace-highlight">'+(Number(p.projectedRemainingPossessions)>0?((Number(consensusLine)-current)/Number(p.projectedRemainingPossessions)).toFixed(2):'—')+'</span> · Needed <span class="pace-highlight">'+(neededPace===null?'—':neededPace.toFixed(2))+' pts/min</span> · Scoring pace <span class="pace-highlight">'+(scoringPace===null?'—':scoringPace.toFixed(2)+' pts/min')+'</span>'+momentumArrow+'</div>'+renderAlternatePace(current,remaining,scoringPace,gameWatchKey(g.away?.name,g.home?.name),c.scoringWindows,g)+'</div>';
   const clearedBookText = clearedLines.map(line=>esc(line.book)+' '+line.point).join(', ');
   const signalBlock = '<div style="margin:10px 0;padding:12px;border-radius:9px;border:1px solid '+signalColor+'66;background:'+signalColor+'18"><div style="font-weight:900;color:'+signalColor+';font-size:15px;letter-spacing:.7px">'+signalLabel+'</div><div class="sub" style="margin-top:4px;color:var(--text)">'+(totalCleared?'Current combined score ('+current+') is above the displayed full-game total at '+clearedBookText+'. This may be a stale feed or market discrepancy—not a guaranteed win. Verify the exact full-game market, refresh the line, and confirm the wager is accepted. A sportsbook may void a bet if the outcome was already determined.':linesLocked?'No FanDuel/DraftKings live total is currently available with 3 minutes or less remaining. The market may be closed.':suppressedUnder?underGuardrail.reason:edge===null?'Waiting for a matched live sportsbook total and a usable model projection.':signal==='OVER'?'Model projection is at least 5 points above the FanDuel/DraftKings line.':signal==='UNDER'?'Model projection is at least 5 points below the FanDuel/DraftKings line.':'Model is within 5 points of the live line; wait for a clearer edge.')+'</div></div>';
   const quality = [q.boxScoreAvailable ? 'Box score ✓' : 'Box score pending', q.playByPlayAvailable ? 'Play-by-play ✓' : 'Play-by-play pending', q.situationAvailable ? 'Fouls/timeouts ✓' : 'Fouls/timeouts unavailable'].join(' · ');
