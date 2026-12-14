@@ -23,6 +23,7 @@ jobs:
           node --check lib/total-model.js
           node --check lib/live-context.js
           node --check lib/ssm.js
+          node --check lib/scoring-windows.js
           node --check lib/live-signals.js
           node --check lib/market-intelligence.js
           node --check lib/market-research-db.js
