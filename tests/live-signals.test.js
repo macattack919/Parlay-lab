@@ -13,38 +13,31 @@ function projection(overrides = {}) {
   return { elapsedMinutes: 30, remainingMinutes: 10, total: 145, ...overrides };
 }
 
-test("detects the 5.0–5.5 PPM pace window only with a clear model direction", () => {
+test("hides all full-game total signals when more than five minutes remain", () => {
   const signals = evaluateLiveSignals({
     game: game(), marketLine: 158.5, projection: projection(),
     marketUpdatedAt: new Date(now - 30_000).toISOString(), now
   });
-  assert.ok(signals.some(signal => signal.id === "pace_5_5" && signal.pick === "UNDER"));
-  assert.ok(!evaluateLiveSignals({
-    game: game(), marketLine: 158.5, projection: projection({ total: 158 }),
-    marketUpdatedAt: new Date(now - 30_000).toISOString(), now
-  }).some(signal => signal.id === "pace_5_5"));
+  assert.deepEqual(signals, []);
 });
 
-test("detects the 8–12 minute window and records the direction", () => {
+test("shows only watch status from five minutes down to two", () => {
   const signals = evaluateLiveSignals({
-    game: game(), marketLine: 158.5, projection: projection(),
+    game: game(), marketLine: 158.5,
+    projection: projection({ elapsedMinutes: 37, remainingMinutes: 3 }),
     marketUpdatedAt: new Date(now - 30_000).toISOString(), now
   });
-  assert.ok(signals.some(signal => signal.id === "time_8_12" && signal.pick === "UNDER"));
+  assert.ok(signals.some(signal => signal.id === "late_game_total" && signal.pick === "WATCH" && signal.actionable === false));
+  assert.ok(signals.every(signal => signal.pick === "WATCH"));
 });
 
-test("Triple Dipper requires second half, 20–32 elapsed, >8 margin, 4.7+ needed and 1.3+ gap", () => {
+test("issues directional total signal only in the final two minutes", () => {
   const signals = evaluateLiveSignals({
-    game: game(), marketLine: 159.5, projection: projection({ total: 150 }),
+    game: game(), marketLine: 158.5,
+    projection: projection({ elapsedMinutes: 38.5, remainingMinutes: 1.5 }),
     marketUpdatedAt: new Date(now - 30_000).toISOString(), now
   });
-  assert.ok(signals.some(signal => signal.id === "triple_dipper"));
-  const closeGame = evaluateLiveSignals({
-    game: game({ away: { score: 50 } }), marketLine: 159.5,
-    projection: projection({ total: 150 }),
-    marketUpdatedAt: new Date(now - 30_000).toISOString(), now
-  });
-  assert.ok(!closeGame.some(signal => signal.id === "triple_dipper"));
+  assert.ok(signals.some(signal => signal.id === "late_game_total" && signal.pick === "UNDER" && signal.actionable === true));
 });
 
 test("rejects stale market snapshots", () => {
