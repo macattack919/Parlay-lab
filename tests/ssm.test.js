@@ -32,7 +32,7 @@ test("requires six minutes of current-game history",()=>{
 });
 
 
-function signalFixture({regressionGap=8,regressionProjection=150,marketLine=156}={}) {
+function signalFixture({regressionGap=8,regressionProjection=150,marketLine=156,remainingMinutes=1.5}={}) {
   const now=Date.parse("2026-12-13T20:00:00Z");
   const game={
     id:"ssm-game",matchup:"Away at Home",period:2,clock:"10:00",
@@ -43,7 +43,7 @@ function signalFixture({regressionGap=8,regressionProjection=150,marketLine=156}
     }}
   };
   return evaluateLiveSignals({
-    game,marketLine,projection:{elapsedMinutes:30,remainingMinutes:10,total:145},
+    game,marketLine,projection:{elapsedMinutes:40-remainingMinutes,remainingMinutes,total:145},
     marketUpdatedAt:new Date(now-30000).toISOString(),now
   }).find(item=>item.id==="ssm");
 }
@@ -54,4 +54,19 @@ test("SSM distinguishes detected, under-watch and actionable under states",()=>{
   assert.equal(signal.label,"SSM UNDER SIGNAL");
   assert.equal(signal.pick,"UNDER");
   assert.equal(signal.regressionEdge,6);
+});
+
+test("hides total signals until five minutes remain",()=>{
+  assert.equal(signalFixture({remainingMinutes:5.1}),undefined);
+});
+test("shows watch-only signals from five minutes down to two",()=>{
+  const signal=signalFixture({remainingMinutes:3});
+  assert.equal(signal.pick,"WATCH");
+  assert.equal(signal.actionable,false);
+  assert.match(signal.label,/WATCH WINDOW/);
+});
+test("promotes qualifying signals only in the final two minutes",()=>{
+  const signal=signalFixture({remainingMinutes:1.5});
+  assert.equal(signal.pick,"UNDER");
+  assert.equal(signal.actionable,true);
 });
