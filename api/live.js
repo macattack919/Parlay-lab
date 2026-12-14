@@ -81,11 +81,11 @@ function buildLineup(players, plays, teamId, period) {
       onCourt.delete(leaving.id); onCourt.add(entering.id); substitutionsApplied++;
     } else substitutionsUnresolved++;
   }
-  const missingSubstitutionEvidence = Number(period) >= 2 && substitutionsDetected === 0;
+  const missingSubstitutionEvidence = Number(period) >= 2 && substitutionsApplied < 2;
   const valid = starters.length === 5 && onCourt.size === 5 && substitutionsUnresolved === 0 && !missingSubstitutionEvidence;
   return {
     available: valid,
-    status: starters.length !== 5 ? "starting-five-unconfirmed" : missingSubstitutionEvidence ? "no-substitution-evidence" : substitutionsUnresolved ? "substitutions-unconfirmed" : onCourt.size === 5 ? "live-lineup-tracked" : "lineup-unconfirmed",
+    status: starters.length !== 5 ? "starting-five-unconfirmed" : missingSubstitutionEvidence ? "insufficient-substitution-evidence" : substitutionsUnresolved ? "substitutions-unconfirmed" : onCourt.size === 5 ? "live-lineup-tracked" : "lineup-unconfirmed",
     starterCount: starters.length, substitutionsDetected, substitutionsApplied, substitutionsUnresolved, missingSubstitutionEvidence,
     starters: starters.map(p => String(p.id)), onCourt: valid ? [...onCourt] : []
   };
