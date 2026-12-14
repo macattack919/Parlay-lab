@@ -447,20 +447,23 @@ function oddsBoardSignal(event, score){
  return {key:"YELLOW",label:"WATCH",color:"#f4d58d",reason:"GFI projection is within 5 points of the live market total.",live,lines,marketLine,edge,current,scoringPace,neededPace,projection:Number(p.total)};
 }
 const alternatePaceTargets={};
+const scoringPaceChartExpanded={};
 
 function renderScoringPaceChart(game){
  const samples=Array.isArray(game?.context?.scoringPaceTimeline)?game.context.scoringPaceTimeline:[];
  if(samples.length<2)return '<div class="sub" style="padding:16px 4px">Not enough live scoring data to draw the pace trend yet.</div>';
  const width=340,height=190,left=38,right=10,top=12,bottom=32;
- const maxX=Math.max(1,...samples.map(p=>Number(p.elapsedMinutes)||0));
+ const maxX=40;
  const maxY=Math.max(1,...samples.flatMap(p=>[Number(p.away)||0,Number(p.home)||0,Number(p.combined)||0]))*1.12;
  const x=v=>left+(Number(v)/maxX)*(width-left-right);
  const y=v=>height-bottom-(Number(v)/maxY)*(height-top-bottom);
  const line=(key,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" points="'+samples.map(p=>x(p.elapsedMinutes).toFixed(1)+','+y(p[key]).toFixed(1)).join(' ')+'"/>';
  const grid=[0,.5,1].map(r=>{const val=maxY*r,yy=y(val);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(width-right)+'" y2="'+yy+'" stroke="#29445e" stroke-width="1"/><text x="'+(left-7)+'" y="'+(yy+3)+'" text-anchor="end" fill="#8fa7bd" font-size="9">'+val.toFixed(1)+'</text>';}).join('');
- const first=samples[0].elapsedMinutes,last=samples[samples.length-1].elapsedMinutes;
+ const timeTicks=[{m:0,label:"1H 20:00"},{m:10,label:"1H 10:00"},{m:20,label:"2H 20:00"},{m:30,label:"2H 10:00"},{m:40,label:"END"}];
+ const timeAxis=timeTicks.map(t=>'<line x1="'+x(t.m)+'" y1="'+(height-bottom)+'" x2="'+x(t.m)+'" y2="'+(height-bottom+4)+'" stroke="#55718a"/><text x="'+x(t.m)+'" y="'+(height-9)+'" text-anchor="'+(t.m===0?'start':t.m===40?'end':'middle')+'" fill="#8fa7bd" font-size="8">'+t.label+'</text>').join('');
+ 
  const away=esc(game?.away?.name||"Away"),home=esc(game?.home?.name||"Home");
- return '<div style="width:100%;min-width:0"><div style="font-size:11px;color:#a3b4c7;font-weight:800;margin-bottom:7px">Rolling 5-minute scoring rate · points per minute</div><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Live scoring pace line chart for '+away+' and '+home+'" style="display:block;width:100%;height:auto;overflow:visible">'+grid+'<line x1="'+left+'" y1="'+(height-bottom)+'" x2="'+(width-right)+'" y2="'+(height-bottom)+'" stroke="#55718a"/>'+line("away","#e6c77a")+line("home","#e9a3b5")+line("combined","#67c9e8")+'<text x="'+left+'" y="'+(height-9)+'" fill="#8fa7bd" font-size="9">'+first.toFixed(1)+'m</text><text x="'+(width-right)+'" y="'+(height-9)+'" text-anchor="end" fill="#8fa7bd" font-size="9">'+last.toFixed(1)+'m</text></svg><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10px;font-weight:850;margin-top:4px"><span style="color:#e6c77a">● '+away+'</span><span style="color:#e9a3b5">● '+home+'</span><span style="color:#67c9e8">● Combined</span></div><div style="font-size:10px;color:#8fa7bd;margin-top:7px">Calculated from ESPN scoring plays from this live game. The lines show rolling five-minute pace, not season averages.</div></div>';
+ return '<div style="width:100%;min-width:0"><div style="font-size:11px;color:#a3b4c7;font-weight:800;margin-bottom:7px">Rolling 5-minute scoring rate · points per minute</div><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Live scoring pace line chart for '+away+' and '+home+'" style="display:block;width:100%;height:auto;overflow:visible">'+grid+'<line x1="'+left+'" y1="'+(height-bottom)+'" x2="'+(width-right)+'" y2="'+(height-bottom)+'" stroke="#55718a"/>'+timeAxis+line("away","#e6c77a")+line("home","#e9a3b5")+line("combined","#67c9e8")+'</svg><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10px;font-weight:850;margin-top:4px"><span style="color:#e6c77a">● '+away+'</span><span style="color:#e9a3b5">● '+home+'</span><span style="color:#67c9e8">● Combined</span></div><div style="font-size:10px;color:#8fa7bd;margin-top:7px">Calculated from ESPN scoring plays from this live game. The lines show rolling five-minute pace, not season averages.</div></div>';
 }
 function renderAlternatePace(current,remaining,observed,key,windows,game){
  const value=alternatePaceTargets[key]??"";
@@ -499,7 +502,8 @@ function renderAlternatePace(current,remaining,observed,key,windows,game){
   '<span class="sub alt-current-pace">Current pace '+(validObserved?'<span class="pace-highlight">'+Number(observed).toFixed(2)+'</span> pts/min':'—')+'</span></div>';
  // A single full-width column prevents the controls and Game Flow Read panel
  // from becoming side-by-side flex items on narrow mobile screens.
- const chart='<div style="margin-top:12px"><button type="button" class="pace-chart-toggle" aria-expanded="false" style="width:100%;padding:11px 13px;border:1px solid #41617a;border-radius:9px;background:#10283d;color:#a9e4f5;font-size:11px;font-weight:950;letter-spacing:1px;text-align:center">VIEW SCORING PACE</button><section class="pace-chart-panel" hidden style="margin-top:9px;padding:13px;border:1px solid #29445e;border-radius:10px;background:#0b2031;min-width:0;box-sizing:border-box"><div style="font-size:11px;letter-spacing:1.5px;font-weight:950;color:#93a9bf;margin-bottom:9px">LIVE SCORING PACE</div>'+renderScoringPaceChart(game)+'</section></div>';
+ const chartOpen=!!scoringPaceChartExpanded[key];
+ const chart='<div style="margin-top:12px"><button type="button" class="pace-chart-toggle" data-game-key="'+esc(key)+'" aria-expanded="'+chartOpen+'" style="width:100%;padding:11px 13px;border:1px solid #41617a;border-radius:9px;background:#10283d;color:#a9e4f5;font-size:11px;font-weight:950;letter-spacing:1px;text-align:center">'+(chartOpen?'HIDE SCORING PACE':'VIEW SCORING PACE')+'</button><section class="pace-chart-panel" '+(chartOpen?'':'hidden')+' style="margin-top:9px;padding:13px;border:1px solid #29445e;border-radius:10px;background:#0b2031;min-width:0;box-sizing:border-box"><div style="font-size:11px;letter-spacing:1.5px;font-weight:950;color:#93a9bf;margin-bottom:9px">LIVE SCORING PACE</div>'+renderScoringPaceChart(game)+'</section></div>';
  return '<div class="alt-pace-layout" style="grid-column:1/-1;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box">'+alt+flowPanel+chart+'</div>';
 }
 document.addEventListener("click",event=>{
@@ -507,9 +511,11 @@ document.addEventListener("click",event=>{
  if(!button)return;
  const panel=button.parentElement?.querySelector(".pace-chart-panel");
  if(!panel)return;
- panel.hidden=!panel.hidden;
- button.setAttribute("aria-expanded",String(!panel.hidden));
- button.textContent=panel.hidden?"VIEW SCORING PACE":"HIDE SCORING PACE";
+ const gameKey=button.dataset.gameKey;
+ scoringPaceChartExpanded[gameKey]=!scoringPaceChartExpanded[gameKey];
+ panel.hidden=!scoringPaceChartExpanded[gameKey];
+ button.setAttribute("aria-expanded",String(scoringPaceChartExpanded[gameKey]));
+ button.textContent=scoringPaceChartExpanded[gameKey]?"HIDE SCORING PACE":"VIEW SCORING PACE";
 });
 document.addEventListener("input",event=>{
  const input=event.target.closest(".alt-pace-target");
