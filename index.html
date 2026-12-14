@@ -484,7 +484,7 @@ function renderAlternatePace(current,remaining,observed,key,windows,game){
   '<span class="sub alt-current-pace">Current pace '+(validObserved?'<span class="pace-highlight">'+Number(observed).toFixed(2)+'</span> pts/min':'—')+'</span></div>';
  // A single full-width column prevents the controls and Game Flow Read panel
  // from becoming side-by-side flex items on narrow mobile screens.
- return '<div style="display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;max-width:100%;min-width:0;box-sizing:border-box">'+alt+flowPanel+'</div>';
+ return '<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;max-width:100%;min-width:0;box-sizing:border-box">'+alt+flowPanel+'</div>';
 }
 document.addEventListener("input",event=>{
  const input=event.target.closest(".alt-pace-target");
