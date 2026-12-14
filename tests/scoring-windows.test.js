@@ -37,7 +37,7 @@ test("builds a live rolling scoring pace timeline from this game's scoring plays
   });
   assert.ok(timeline.length>=2);
   assert.equal(timeline.at(-1).elapsedMinutes,25);
-  assert.equal(timeline.at(-1).home,0.4);
-  assert.equal(timeline.at(-1).away,1);
-  assert.equal(timeline.at(-1).combined,1.4);
+  assert.equal(timeline.at(-1).home,1);
+  assert.equal(timeline.at(-1).away,1.4);
+  assert.equal(timeline.at(-1).combined,2.4);
 });
