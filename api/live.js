@@ -145,8 +145,21 @@ export default async function handler(req, res) {
     if (!/^\d{8}$/.test(date)) return res.status(400).json({ error: "Invalid date. Use YYYYMMDD." });
 
     const refreshToken = Date.now();
-    const scoreboard = await getJson(`${SITE_BASE}/scoreboard?${new URLSearchParams({ dates: date, limit: "500", groups: "50", _ts: String(refreshToken) })}`);
-    const liveEvents = (scoreboard.events || []).filter(event => event.status?.type?.state === "in");
+    // ESPN may index late-evening Eastern games under the next UTC calendar
+    // date. Query both dates and keep only games ESPN currently marks live.
+    const nextDateObj = new Date(Date.UTC(
+      Number(date.slice(0,4)), Number(date.slice(4,6))-1, Number(date.slice(6,8))+1
+    ));
+    const nextDate = `${nextDateObj.getUTCFullYear()}${String(nextDateObj.getUTCMonth()+1).padStart(2,"0")}${String(nextDateObj.getUTCDate()).padStart(2,"0")}`;
+    const scoreboardResults = await Promise.all([
+      getJson(`${SITE_BASE}/scoreboard?${new URLSearchParams({ dates: date, limit: "500", groups: "50", _ts: String(refreshToken) })}`),
+      getJson(`${SITE_BASE}/scoreboard?${new URLSearchParams({ dates: nextDate, limit: "500", groups: "50", _ts: String(refreshToken) })}`)
+    ]);
+    const allEvents = new Map();
+    scoreboardResults.forEach(scoreboard => (scoreboard.events || []).forEach(event => {
+      if (event?.id) allEvents.set(String(event.id), event);
+    }));
+    const liveEvents = [...allEvents.values()].filter(event => event.status?.type?.state === "in");
 
     const games = await mapLimit(liveEvents, 5, async event => {
       const id = String(event.id);
