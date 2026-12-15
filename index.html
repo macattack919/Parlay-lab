@@ -840,9 +840,10 @@ function renderMarginLab(data){
 function renderLiveGames(data) {
  const list = $('liveGamesList'), allGames = data.games || [];
  const oddsReady=Array.isArray(window.latestOddsData?.events);
- const games=oddsReady?allGames.filter(game=>!game.error&&gameHasSupportedBookTotal(game)):allGames;
- $('liveStatus').textContent = games.length + ' live NCAA games with FanDuel/DraftKings totals · ' + (data.successfulCount || 0) + ' with detailed data · Updated ' + new Date(data.updated || Date.now()).toLocaleTimeString();
- if (!games.length) { liveSignalCards=[]; ["countAll","countGreen","countYellow","countRed"].forEach(id=>$(id).textContent="0"); list.innerHTML = '<div class="empty">'+(oddsReady?'No live NCAA games currently have a main full-game total available at FanDuel or DraftKings. Unsupported games are hidden.':'Waiting for FanDuel/DraftKings odds before filtering games.')+'</div>'; return; }
+ const games=allGames;
+ const matchedOddsCount=oddsReady?allGames.filter(game=>!game.error&&gameHasSupportedBookTotal(game)).length:0;
+ $('liveStatus').textContent = games.length + ' live NCAA games · ' + matchedOddsCount + ' matched to FanDuel/DraftKings totals · ' + (data.successfulCount || 0) + ' with detailed data · Updated ' + new Date(data.updated || Date.now()).toLocaleTimeString();
+ if (!games.length) { liveSignalCards=[]; ["countAll","countGreen","countYellow","countRed"].forEach(id=>$(id).textContent="0"); list.innerHTML = '<div class="empty">No live NCAA games are currently being returned by ESPN.</div>'; return; }
  const rendered = games.map(g => {
   if (g.error) return {signal:"YELLOW",remainingMinutes:Infinity,html:'<div class="game-card"><strong>' + esc(g.matchup || g.id) + '</strong><div class="notice">' + esc(g.error) + '</div></div>'};
   const p = g.projection || {}, q = g.dataQuality || {}, s = g.scoreboardStatus || {}, c = g.context || {}, late = g.lateGameOverPotential || {};
