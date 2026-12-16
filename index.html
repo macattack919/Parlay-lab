@@ -62,6 +62,8 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
  </div>
  <nav>
   <button class="nav active" data-view="live">Live Intelligence</button>
+  <button class="nav" data-view="firsthalf">First Half</button>
+  <button class="nav" data-view="secondhalf">Second Half</button>
   <button class="nav" data-view="slate">Today's Slate</button>
   <button class="nav" data-view="margin">Margin Lab</button>
   <button class="nav" data-view="research">Market Research</button>
@@ -218,6 +220,22 @@ main{padding:12px 0 45px}.hero{display:flex;justify-content:space-between;align-
    <div class="result-row" style="margin-top:14px"><span class="muted">Pending snapshots</span><strong id="researchPendingCount">0</strong></div>
    <div class="result-row"><span class="muted">Last saved snapshot</span><strong id="researchLastCapture">—</strong></div>
    <div class="sub" style="margin-top:10px">One snapshot per game, book and checkpoint (10, 6, 4, 3 or 2 minutes remaining). FanDuel and DraftKings are evaluated separately.</div>
+  </section>
+ </section>
+ <section class="page" id="page-firsthalf">
+  <section class="panel">
+   <div class="panel-head"><div><div class="section-kicker">REGULATION · FIRST HALF</div><h2>First Half Intelligence</h2></div><span class="status">H1 ONLY</span></div>
+   <div class="sub" id="firstHalfStatus">Waiting for live first-half games…</div>
+   <div class="notice">Only games actively in the first half appear here. Projection and pace use first-half scoring only. Sportsbook lines appear only when an actual H1 market is available.</div>
+   <div class="games" id="firstHalfGamesList"><div class="empty">Loading first-half intelligence…</div></div>
+  </section>
+ </section>
+ <section class="page" id="page-secondhalf">
+  <section class="panel">
+   <div class="panel-head"><div><div class="section-kicker">REGULATION · SECOND HALF</div><h2>Second Half Intelligence</h2></div><span class="status">H2 ONLY</span></div>
+   <div class="sub" id="secondHalfStatus">Waiting for live second-half games…</div>
+   <div class="notice">Only games actively in the second half appear here. The score, pace, projection and market comparison reset at halftime. Overtime is excluded.</div>
+   <div class="games" id="secondHalfGamesList"><div class="empty">Loading second-half intelligence…</div></div>
   </section>
  </section>
  <section class="page" id="page-slate">
@@ -771,7 +789,64 @@ function liveTotalMarket(game) {
    if (point!==null && point!==undefined && Number.isFinite(Number(point))) lines.push({book:book.title||book.key,point:Number(point)});
   });
  });
+
  return lines.length ? lines : null;
+}
+function halfTotalMarkets(game, half) {
+ const clean = value => cleanTeamName(value);
+ const away = clean(game.away?.name), home = clean(game.home?.name);
+ const event = (window.latestOddsData?.events || []).find(item => {
+  const ea=clean(item.awayTeam), eh=clean(item.homeTeam);
+  return (ea===away || ea.includes(away) || away.includes(ea)) &&
+         (eh===home || eh.includes(home) || home.includes(eh));
+ });
+ if (!event || event.live !== true) return [];
+ const wanted = half === 1 ? ["h1","1h","first_half","firsthalf"] : ["h2","2h","second_half","secondhalf"];
+ const rows=[];
+ (event.bookmakers||[]).forEach(book=>{
+  if (!/fanduel|draftkings/i.test((book.key||"")+" "+(book.title||""))) return;
+  (book.markets||[]).forEach(market=>{
+   const period=String(market.period||"").toLowerCase().replace(/[\s-]/g,"_");
+   if (market.key!=="totals" || !wanted.includes(period) || market.team || market.lineType==="alternate") return;
+   const over=(market.outcomes||[]).find(o=>String(o.name).toLowerCase()==="over");
+   const under=(market.outcomes||[]).find(o=>String(o.name).toLowerCase()==="under");
+   const point=over?.point??under?.point;
+   if(point!==null&&point!==undefined&&Number.isFinite(Number(point))) rows.push({book:book.title||book.key,point:Number(point),overPrice:over?.price??null,underPrice:under?.price??null});
+  });
+ });
+ return rows;
+}
+function renderHalfGames(data, half) {
+ const prefix=half===1?"firstHalf":"secondHalf";
+ const target=$(prefix+"GamesList"),status=$(prefix+"Status");
+ if(!target||!status)return;
+ const active=(data?.games||[]).filter(g=>!g.error&&g.state==="in"&&Number(g.period)===half);
+ const lineCount=active.filter(g=>halfTotalMarkets(g,half).length).length;
+ status.textContent=active.length+" live "+(half===1?"first-half":"second-half")+" games · "+lineCount+" with FanDuel/DraftKings half totals · Updated "+new Date(data?.updated||Date.now()).toLocaleTimeString();
+ if(!active.length){target.innerHTML='<div class="empty">No games are currently in the '+(half===1?"first":"second")+' half. Pregame, halftime, final and overtime games are intentionally hidden.</div>';return;}
+ target.innerHTML=active.map(g=>{
+  const hp=g.halfProjection||{}, homeHalf=half===1?hp.home?.firstHalf:hp.home?.secondHalf, awayHalf=half===1?hp.away?.firstHalf:hp.away?.secondHalf;
+  const halftimeHome=Number(hp.home?.firstHalf?.points),halftimeAway=Number(hp.away?.firstHalf?.points);
+  const currentHome=half===1?Number(g.home?.score??0):Math.max(0,Number(g.home?.score??0)-(Number.isFinite(halftimeHome)?halftimeHome:0));
+  const currentAway=half===1?Number(g.away?.score??0):Math.max(0,Number(g.away?.score??0)-(Number.isFinite(halftimeAway)?halftimeAway:0));
+  const current=currentHome+currentAway;
+  const projection=Number(homeHalf?.points)+Number(awayHalf?.points);
+  const match=String(g.clock||"").match(/^(\d+):(\d{1,2})$/);
+  const seconds=match?Number(match[1])*60+Number(match[2]):null;
+  const elapsed=seconds===null?null:Math.max(0,20-seconds/60), remaining=seconds===null?null:seconds/60;
+  const ppm=elapsed>0?current/elapsed:null;
+  const markets=halfTotalMarkets(g,half);
+  const line=markets.length?markets.reduce((sum,m)=>sum+m.point,0)/markets.length:null;
+  const edge=Number.isFinite(projection)&&line!==null?projection-line:null;
+  const signal=edge===null?"WATCH":edge>=2.5?"OVER":edge<=-2.5?"UNDER":"WATCH";
+  const tone=signal==="OVER"?"var(--green)":signal==="UNDER"?"var(--red)":"var(--amber)";
+  const oddsText=markets.length?markets.map(m=>'<div class="result-row"><span class="muted">'+esc(m.book)+' · '+m.point+'</span><strong>O '+(m.overPrice===null?"—":marketAmerican(m.overPrice))+' / U '+(m.underPrice===null?"—":marketAmerican(m.underPrice))+'</strong></div>').join(""):'<div class="notice">No live '+(half===1?"first-half":"second-half")+' total currently supplied by FanDuel/DraftKings. Check the sportsbook directly; model projection remains available.</div>';
+  return '<article class="game-card"><div class="game-top"><strong>'+esc(g.away?.name||"Away")+' @ '+esc(g.home?.name||"Home")+'</strong><span class="status">'+(half===1?"1ST HALF":"2ND HALF")+' · '+esc(g.clock||"—")+'</span></div>'+
+   '<div class="teams"><div class="team">'+esc(g.away?.name||"Away")+'</div><div class="score">'+currentAway+'</div><div class="team">'+esc(g.home?.name||"Home")+'</div><div class="score">'+currentHome+'</div></div>'+
+   '<div class="calc-grid" style="grid-template-columns:repeat(4,1fr)"><div class="calc-item"><small>HALF TOTAL</small><strong>'+current+'</strong></div><div class="calc-item"><small>PACE / MIN</small><strong>'+(ppm===null?"—":ppm.toFixed(2))+'</strong></div><div class="calc-item"><small>PROJECTED HALF</small><strong>'+(Number.isFinite(projection)?projection.toFixed(1):"—")+'</strong></div><div class="calc-item"><small>TIME LEFT</small><strong>'+(remaining===null?"—":remaining.toFixed(1)+"m")+'</strong></div></div>'+
+   '<div class="result-row"><span class="muted">MODEL SIGNAL'+(edge===null?" · NO MATCHED LINE":" · MODEL vs SPORTSBOOK")+'</span><strong style="color:'+tone+'">'+signal+(edge===null?"":' · '+(edge>0?"+":"")+edge.toFixed(1)+' pts')+'</strong></div>'+
+   '<div class="section-kicker" style="margin-top:12px">LIVE '+(half===1?"FIRST":"SECOND")+' HALF MARKETS</div>'+oddsText+'</article>';
+ }).join("");
 }
 let liveSignalFilter = "ALL";
 let liveSignalCards = [];
@@ -1128,6 +1203,8 @@ async function runRefreshCycle({forceAll=false}={}){
   }
   if(window.latestLiveData){
    renderLiveGames(window.latestLiveData);
+   renderHalfGames(window.latestLiveData,1);
+   renderHalfGames(window.latestLiveData,2);
    renderMarginLab(window.latestLiveData);
    evaluateSignalBoard(window.latestLiveData);
   }
