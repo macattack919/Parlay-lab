@@ -312,7 +312,7 @@ function showPage(view){
  if(!target)return;
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page===target));
  document.querySelectorAll('nav .nav').forEach(button=>button.classList.toggle('active',button.dataset.view===view));
- $('floatingRefresh').hidden=view!=="live";
+ $('floatingRefresh').hidden=!['live','firsthalf','secondhalf'].includes(view);
  if($('floatingRefresh').dataset.refreshing!=="true")$('floatingRefreshLabel').textContent="Refresh live data";
  const navBar=document.querySelector("header nav");if(navBar)navBar.scrollLeft=0;
  window.scrollTo({top:0,behavior:'smooth'});
